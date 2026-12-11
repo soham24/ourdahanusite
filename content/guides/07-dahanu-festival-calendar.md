@@ -17,13 +17,13 @@ published: true
 
 Two reasons to know this. If you want to see the area at its liveliest, come during one. If you want a quiet beach weekend, these are the dates to avoid — accommodation fills and the town gets considerably busier.
 
-A note on dates: most of these follow the lunar calendar and move each year. Months below are reliable; exact dates need checking annually.
+A note on dates: many festivals move each year. Check the current edition’s dates before making travel plans.
 
 ## Quick calendar
 
 | When | What | Visitors |
 |---|---|---|
-| **February** | Chikoo Festival, Bordi | Yes — public |
+| **15–17 January 2027** | Chikoo Festival, Bordi | Yes — public |
 | **March** | Dahanu Festival | Yes — public |
 | **March/April** | Mahalaxmi Yatra (~15 days) | Yes — expect crowds |
 | **March/April** | Village jatras from Gudi Padwa | Public parts, respectfully |
@@ -34,11 +34,11 @@ A note on dates: most of these follow the lunar calendar and move each year. Mon
 
 ---
 
-## Chikoo Festival — February, Bordi
+## Chikoo Festival, Bordi
 
 The one most outside visitors plan around. Chikoo products and food, local culture, performances and crafts.
 
-The 2025 edition ran **8–9 February**; Maharashtra Tourism lists it as an annual February event. **Check the current year's dates** — they move.
+**2027 dates: 15–17 January.** The festival runs from **10 am to 10 pm** each day at **S. R. Save Camping Ground, Bordi**. Dates vary by year, so check the [organizer’s website](https://www.chikoofestival.com/) before travelling.
 
 Open to everyone. **Book Bordi accommodation early** if you're coming for it.
 
@@ -96,7 +96,7 @@ Visit Udvada for the town, the architecture and the food. Let the religious cale
 
 ## Planning around it
 
-**Want the liveliest version of Dahanu?** February (Chikoo Festival) or March–April (Dahanu Festival and the Mahalaxmi yatra).
+**Want the liveliest version of Dahanu?** Plan around the Chikoo Festival in Bordi, the Dahanu Festival or the Mahalaxmi yatra.
 
 **Want it quiet?** Avoid those, and avoid Navratri. A weekday outside festival season is about as peaceful as this coast gets.
 
@@ -106,7 +106,7 @@ Visit Udvada for the town, the architecture and the food. Let the religious cale
 
 ## ⚠️ Verify before publishing
 
-1. **Chikoo Festival** — did it run in 2026, and on what dates? The article currently cites 2025, which will look stale.
+1. **Chikoo Festival** — did it run in 2026, and on what dates?
 2. **Dahanu Festival 2026** — confirm 20–22 March happened as scheduled, and whether it's annual.
 3. **Mahalaxmi yatra** — approximate 2027 dates if predictable, and whether there's a peak day within the 15 that's especially worth catching or especially worth avoiding.
 4. **Village jatras** — are Chinchani, Gholvad, Narpad and Vivalvedhe the right list? Any others?
