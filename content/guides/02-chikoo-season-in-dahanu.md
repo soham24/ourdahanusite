@@ -61,9 +61,9 @@ Useful whether you're at an orchard or a city cart:
 
 ## The Chikoo Festival
 
-There's an annual **Chikoo Festival at Bordi**, traditionally held in **February** — the 2025 edition ran 8–9 February. Maharashtra Tourism lists it as a yearly February event.
+The **2027 Chikoo Festival at Bordi** runs **15–17 January**, from **10 am to 10 pm** each day at **S. R. Save Camping Ground, Bordi**.
 
-**Check the current year's dates before planning around it.** They shift, and we're not going to pretend otherwise.
+Dates vary by year. Check the [organizer’s website](https://www.chikoofestival.com/) before planning your trip.
 
 It's chikoo products, local food, crafts, and performances. If you're coming for the fruit anyway, timing your trip to it is worth doing — and it means booking accommodation in Bordi earlier than usual, because it fills up.
 
@@ -82,11 +82,11 @@ For most people the simpler answer is to buy firm fruit, carry it back yourself,
 ## The short version
 
 - Chikoo fruits **through the year** — it's not a narrow season.
-- Come in **January–February** for the full orchard-and-festival experience.
+- Come in **January–February** for orchard visits, and check the festival dates if you want to do both.
 - **Gholvad sapota is GI-tagged** — protected-origin, and the sweetness is the point.
 - **Call the farm before visiting.** These are working orchards, not attractions.
 - **Save Farm, Gholvad** is set up for visitors — tours, picking, Warli workshops.
-- **Chikoo Festival, Bordi, February.** Check the year's dates; book Bordi early.
+- **Chikoo Festival, Bordi: 15–17 January 2027.** Book Bordi early if you’re coming for it.
 - Buy **slightly firm** if you're travelling home with it.
 
 ---
@@ -95,7 +95,7 @@ For most people the simpler answer is to buy firm fruit, carry it back yourself,
 
 1. **Farm-gate price range** — you flagged "not sure." Even a rough per-kg or per-dozen band would make this article significantly more useful. It's the single most-asked question.
 2. **Other visitor-friendly farms** — Save Farm is the only one named. Are there two or three others you'd genuinely recommend? Relying on one name looks like an advert.
-3. **Chikoo Festival** — confirm it ran in 2026, and whether 2027 dates are announced.
+3. **Chikoo Festival** — confirm whether it ran in 2026.
 4. **Varieties** — are there named local varieties a buyer would encounter, or is it just "Gholvad chikoo"?
 5. **Where a day-tripper buys without visiting a farm** — is there a market, a roadside stretch, a particular shop? Right now the article only helps people who plan ahead.
 
