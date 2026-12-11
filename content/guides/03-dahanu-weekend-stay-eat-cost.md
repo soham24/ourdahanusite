@@ -51,7 +51,7 @@ Four different kinds of trip, really:
 
 **On rates:** check live prices before booking. They move a lot between weekdays, weekends and season, and any figure printed here would mislead you.
 
-**Booking ahead:** Saturdays, long weekends and festival dates need earlier booking — particularly Bordi during the February Chikoo Festival, and anywhere near Dahanu during the Mahalaxmi yatra.
+**Booking ahead:** Saturdays, long weekends and festival dates need earlier booking — particularly Bordi during the [Chikoo Festival](/guides/dahanu-festival-calendar), and anywhere near Dahanu during the Mahalaxmi yatra.
 
 **Travelling as a big family or group?** Farm stays and villas are usually easier to arrange than blocking out several hotel rooms.
 
