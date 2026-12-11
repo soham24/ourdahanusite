@@ -40,6 +40,10 @@ The one most outside visitors plan around. Chikoo products and food, local cultu
 
 **2027 dates: 15–17 January.** The festival runs from **10 am to 10 pm** each day at **S. R. Save Camping Ground, Bordi**. Dates vary by year, so check the [organizer’s website](https://www.chikoofestival.com/) before travelling.
 
+![Bordi Chikoo Mahotsav stall-booking poster: stall bookings are open.](/guides/chikoo-festival-2027-stall-bookings.jpg "Stall-booking poster: Global Kokan Festival")
+
+For vendor information, see the [organizer’s stall-booking page](https://www.chikoofestival.com/chikoo-festival-stall-booking-and-map.php).
+
 Open to everyone. **Book Bordi accommodation early** if you're coming for it.
 
 ## Dahanu Festival — March
