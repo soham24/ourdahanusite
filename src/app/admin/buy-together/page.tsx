@@ -4,6 +4,8 @@ import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin-client'
 import { requireAdmin } from '@/app/actions/admin'
 import AdminGroupControls from './AdminGroupControls'
+import DealerOffersPanel from './DealerOffersPanel'
+import { getAdminOffers } from '@/lib/data/buy-together-offers'
 import Link from 'next/link'
 import { connection } from 'next/server'
 
@@ -26,6 +28,7 @@ export default async function AdminBuyTogetherPage() {
     .select('group_id,user_id,name,phone,email,locality,joined_at,notified_at').in('group_id', ids) : { data: [], error: null }
   if (membersResult.error) return <p>Cannot load the private buyer list.</p>
   const members = (membersResult.data ?? []) as Member[]
+  const dealerOffers = await getAdminOffers(ids)
   const byGroup = new Map<string, Member[]>()
   for (const m of members) byGroup.set(m.group_id, [...(byGroup.get(m.group_id) ?? []), m])
   return <div className="space-y-6">
@@ -43,6 +46,7 @@ export default async function AdminBuyTogetherPage() {
           <Link href={`/buy-together/g/${g.id}`} className="text-xs font-bold text-blue-700">View group →</Link>
         </div>
         <AdminGroupControls groupId={g.id} status={g.status} count={list.length} target={g.target_count} unnotified={list.filter(m => !m.notified_at).length} />
+        <DealerOffersPanel offers={dealerOffers.filter(offer => offer.group_id === g.id)} />
         <details className="mt-4 rounded-lg bg-stone-50 p-3">
           <summary className="cursor-pointer text-sm font-bold">Private buyer list ({list.length}) · admin only</summary>
           <div className="mt-3 overflow-x-auto"><table className="w-full min-w-[600px] text-left text-xs"><thead><tr className="border-b"><th className="p-2">Name</th><th className="p-2">Phone</th><th className="p-2">Email</th><th className="p-2">Locality</th><th className="p-2">Email submitted</th></tr></thead><tbody>{list.map(m => <tr key={m.user_id} className="border-b"><td className="p-2">{m.name}</td><td className="p-2">{m.phone}</td><td className="p-2">{m.email}</td><td className="p-2">{m.locality || '—'}</td><td className="p-2">{m.notified_at ? 'Yes' : 'No'}</td></tr>)}</tbody></table></div>
