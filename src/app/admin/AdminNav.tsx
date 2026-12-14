@@ -1,5 +1,6 @@
-import { BUY_TOGETHER_ENABLED } from '@/lib/buy-together-flags'
 'use client'
+
+import { BUY_TOGETHER_ENABLED } from '@/lib/buy-together-flags'
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
