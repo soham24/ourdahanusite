@@ -122,6 +122,48 @@ if (link) {
     await page.getByText('Status updated.').first().waitFor({ timeout: 15_000 })
     await visit(`${BASE}/buy-together`, 'approved Buy Together group board')
     check(await page.getByText('E2E Honda City bulk purchase').first().isVisible(), 'approved group is public')
+    // Dealers may bid without viewing buyer identities. Quotes must pass
+    // admin review before they are visible to other visitors.
+    const groupHref = await page.locator('a[href^="/buy-together/g/"]').filter({ hasText: 'E2E Honda City bulk purchase' }).first().getAttribute('href')
+    check(Boolean(groupHref), 'approved group has a detail link')
+    if (groupHref) {
+      await visit(`${BASE}${groupHref}/offer`, 'dealer offer submission form')
+      await page.locator('input[name="dealer_name"]').fill('E2E Palghar Motors')
+      await page.locator('input[name="dealer_location"]').fill('Palghar')
+      await page.locator('input[name="dealer_phone"]').fill('9876543210')
+      await page.locator('input[name="variant"]').fill('Honda City V manual')
+      await page.locator('input[name="price_inr"]').fill('980000')
+      await page.locator('input[name="reference_price_inr"]').fill('1020000')
+      await page.locator('textarea[name="inclusions"]').fill('Final on-road price including insurance, taxes, RTO and standard manufacturer warranty.')
+      await page.locator('input[name="consent"]').check()
+      await page.getByRole('button', { name: 'Submit quotation for admin review' }).click()
+      await page.waitForURL(new RegExp('/buy-together/g/[0-9a-f-]{36}
+  }
+}
+
+await browser.close()
+if (failures.length) {
+  console.error(`\n${failures.length} check(s) failed.`)
+  process.exit(1)
+}
+console.log('\nAll checks passed.')
+), { timeout: 15_000 })
+      check(await page.getByText('Your dealer submission:').first().isVisible(), 'seller can see pending quote state')
+      check(!(await page.getByText('E2E Palghar Motors', { exact: true }).first().isVisible().catch(() => false)), 'pending quote not publicly listed')
+
+      await visit(`${BASE}/admin/buy-together`, 'admin dealer quote moderation')
+      await page.getByText('Dealer quotations').first().click()
+      check(await page.getByText('E2E Palghar Motors', { exact: true }).first().isVisible(), 'admin sees private dealer quote')
+      await page.getByRole('button', { name: 'Approve quote' }).first().click()
+      await page.getByText('Offer approved and visible to buyers.').first().waitFor({ timeout: 15_000 })
+      await visit(`${BASE}${groupHref}`, 'approved quote and buyer confirmation')
+      check(await page.getByText('E2E Palghar Motors', { exact: true }).first().isVisible(), 'approved quote publicly listed')
+      await page.getByRole('button', { name: "I’d buy at this price" }).first().click()
+      await page.getByRole('button', { name: /I would buy at this price/ }).first().waitFor({ timeout: 15_000 })
+      await visit(`${BASE}/admin/buy-together`, 'admin buyer decision tally')
+      await page.getByText('Dealer quotations').first().click()
+      check(await page.getByText('1 buyer confirmations').first().isVisible(), 'private buyer interest counted')
+    }
   }
 }
 
