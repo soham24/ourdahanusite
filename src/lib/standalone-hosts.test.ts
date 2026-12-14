@@ -8,7 +8,9 @@ test('recognises the standalone products on production and local hosts', () => {
   assert.equal(getStandaloneSubdomain(`find.${ROOT_DOMAIN}`), 'find')
   assert.equal(getStandaloneSubdomain(`appointments.${ROOT_DOMAIN}`), 'appointments')
   assert.equal(getStandaloneSubdomain(`jobs.${ROOT_DOMAIN}`), 'jobs')
+  assert.equal(getStandaloneSubdomain(`buytogether.${ROOT_DOMAIN}`), 'buytogether')
   assert.equal(getStandaloneSubdomain('JOBS.localhost:3000'), 'jobs')
+  assert.equal(getStandaloneSubdomain('buytogether.localhost:3000'), 'buytogether')
   assert.equal(getStandaloneSubdomain(`jobs.${ROOT_DOMAIN}, proxy.example`), 'jobs')
 })
 
@@ -43,5 +45,6 @@ test('login from the main domain stays on the main domain', () => {
 test('buildStandaloneUrl points at the product\'s own host, not the apex', () => {
   assert.equal(buildStandaloneUrl('jobs'), `https://jobs.${ROOT_DOMAIN}/`)
   assert.equal(buildStandaloneUrl('appointments', '/'), `https://appointments.${ROOT_DOMAIN}/`)
+  assert.equal(buildStandaloneUrl('buytogether'), `https://buytogether.${ROOT_DOMAIN}/`)
   assert.equal(buildStandaloneUrl('find', '/submit'), `https://find.${ROOT_DOMAIN}/submit`)
 })

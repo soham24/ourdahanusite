@@ -62,6 +62,21 @@ export function proxy(request: NextRequest) {
     return NextResponse.rewrite(url)
   }
 
+  // buytogether.ourdahanu.in → /buy-together/*.
+  if (findHost === `buytogether.${ROOT_DOMAIN}` || findHost === 'buytogether.localhost') {
+    const pathname = request.nextUrl.pathname
+    const isInternalOrAsset =
+      pathname.startsWith('/_next') ||
+      pathname.startsWith('/api') ||
+      /\.[^/]+$/.test(pathname)
+    if (isInternalOrAsset) return NextResponse.next()
+    const url = request.nextUrl.clone()
+    if (!url.pathname.startsWith('/buy-together')) {
+      url.pathname = url.pathname === '/' ? '/buy-together' : `/buy-together${url.pathname}`
+    }
+    return NextResponse.rewrite(url)
+  }
+
   const subdomain = getBusinessSubdomain(host)
 
   const pathname = request.nextUrl.pathname
@@ -117,7 +132,7 @@ export const config = {
           type: 'header',
           key: 'host',
           value:
-            '(?!(?:www|admin|api|app|mail|shop|news|events|jobs|forum|classifieds|emergency|dashboard|login|profile|search|about|listings|my-business|offline|auth|static|assets|media|cdn|find|appointments)\\.)(?:[^.]+\\.ourdahanu\\.in|[^.]+\\.localhost(?::\\d+)?)',
+            '(?!(?:www|admin|api|app|mail|shop|news|events|jobs|forum|classifieds|emergency|dashboard|login|profile|search|about|listings|my-business|offline|auth|static|assets|media|cdn|find|appointments|buytogether)\\.)(?:[^.]+\\.ourdahanu\\.in|[^.]+\\.localhost(?::\\d+)?)',
         },
       ],
     },
@@ -128,7 +143,7 @@ export const config = {
           type: 'header',
           key: 'host',
           value:
-            '(?!(?:www|admin|api|app|mail|shop|news|events|jobs|forum|classifieds|emergency|dashboard|login|profile|search|about|listings|my-business|offline|auth|static|assets|media|cdn|find|appointments)\\.)(?:[^.]+\\.ourdahanu\\.in|[^.]+\\.localhost(?::\\d+)?)',
+            '(?!(?:www|admin|api|app|mail|shop|news|events|jobs|forum|classifieds|emergency|dashboard|login|profile|search|about|listings|my-business|offline|auth|static|assets|media|cdn|find|appointments|buytogether)\\.)(?:[^.]+\\.ourdahanu\\.in|[^.]+\\.localhost(?::\\d+)?)',
         },
       ],
     },
@@ -140,7 +155,7 @@ export const config = {
           type: 'header',
           key: 'host',
           value:
-            '(?!(?:www|admin|api|app|mail|shop|news|events|jobs|forum|classifieds|emergency|dashboard|login|profile|search|about|listings|my-business|offline|auth|static|assets|media|cdn|find|appointments)\\.)(?:[^.]+\\.ourdahanu\\.in|[^.]+\\.localhost(?::\\d+)?)',
+            '(?!(?:www|admin|api|app|mail|shop|news|events|jobs|forum|classifieds|emergency|dashboard|login|profile|search|about|listings|my-business|offline|auth|static|assets|media|cdn|find|appointments|buytogether)\\.)(?:[^.]+\\.ourdahanu\\.in|[^.]+\\.localhost(?::\\d+)?)',
         },
       ],
     },
@@ -152,7 +167,7 @@ export const config = {
           type: 'header',
           key: 'host',
           value:
-            '(?!(?:www|admin|api|app|mail|shop|news|events|jobs|forum|classifieds|emergency|dashboard|login|profile|search|about|listings|my-business|offline|auth|static|assets|media|cdn|find|appointments)\\.)(?:[^.]+\\.ourdahanu\\.in|[^.]+\\.localhost(?::\\d+)?)',
+            '(?!(?:www|admin|api|app|mail|shop|news|events|jobs|forum|classifieds|emergency|dashboard|login|profile|search|about|listings|my-business|offline|auth|static|assets|media|cdn|find|appointments|buytogether)\\.)(?:[^.]+\\.ourdahanu\\.in|[^.]+\\.localhost(?::\\d+)?)',
         },
       ],
     },
@@ -167,7 +182,7 @@ export const config = {
           type: 'header',
           key: 'host',
           value:
-            '(?!(?:www|admin|api|app|mail|shop|news|events|jobs|forum|classifieds|emergency|dashboard|login|profile|search|about|listings|my-business|offline|auth|static|assets|media|cdn|find|appointments)\\.)(?:[^.]+\\.ourdahanu\\.in|[^.]+\\.localhost(?::\\d+)?)',
+            '(?!(?:www|admin|api|app|mail|shop|news|events|jobs|forum|classifieds|emergency|dashboard|login|profile|search|about|listings|my-business|offline|auth|static|assets|media|cdn|find|appointments|buytogether)\\.)(?:[^.]+\\.ourdahanu\\.in|[^.]+\\.localhost(?::\\d+)?)',
         },
       ],
     },
@@ -201,6 +216,17 @@ export const config = {
           type: 'header',
           key: 'host',
           value: '(?:jobs\\.ourdahanu\\.in|jobs\\.localhost(?::\\d+)?)',
+        },
+      ],
+    },
+    {
+      // buytogether.ourdahanu.in — standalone group buying board
+      source: '/:path*',
+      has: [
+        {
+          type: 'header',
+          key: 'host',
+          value: '(?:buytogether\\.ourdahanu\\.in|buytogether\\.localhost(?::\\d+)?)',
         },
       ],
     },

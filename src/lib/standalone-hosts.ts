@@ -4,7 +4,7 @@ import { siteConfig } from '@/lib/site'
 // Subdomains that serve a standalone OurDahanu product with its own layout.
 // src/proxy.ts rewrites each one to /<name>/*, and SiteChrome hides the main
 // site's navbar, emergency ribbon, bottom tabs and footer on them.
-export const STANDALONE_SUBDOMAINS = ['find', 'appointments', 'jobs'] as const
+export const STANDALONE_SUBDOMAINS = ['find', 'appointments', 'jobs', 'buytogether'] as const
 
 export type StandaloneSubdomain = (typeof STANDALONE_SUBDOMAINS)[number]
 
@@ -48,6 +48,6 @@ export function buildStandaloneLoginHref(rawHost: string, returnPath: string): s
   const host = rawHost.split(',')[0].trim()
   const proto = host.includes('localhost') ? 'http' : 'https'
   const returnUrl = `${proto}://${host}${returnPath}`
-  const mainHost = host.replace(/^(?:find|appointments|jobs)\./, '')
+  const mainHost = host.replace(/^(?:find|appointments|jobs|buytogether)\./, '')
   return `${proto}://${mainHost}/login?next=${encodeURIComponent(returnUrl)}`
 }
