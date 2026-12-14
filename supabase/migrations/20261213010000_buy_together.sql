@@ -27,7 +27,8 @@ create table public.buy_together_members (
   consent_at timestamptz not null default now(),
   joined_at timestamptz not null default now(),
   notified_at timestamptz,
-  primary key (group_id, user_id)
+  primary key (group_id, user_id),
+  constraint buy_together_one_phone_per_group unique (group_id, phone)
 );
 create index idx_buy_together_members_user on public.buy_together_members (user_id);
 

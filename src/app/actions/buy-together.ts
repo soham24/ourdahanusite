@@ -67,12 +67,17 @@ export async function joinBuyingGroup(_previous: FormState, form: FormData): Pro
   const { error } = await db.from('buy_together_members').insert({
     group_id: id, user_id: user.id, email: user.email, ...member.data,
   })
-  if (error?.code === '23505') return { error: 'You have already joined this group.' }
+  if (error?.code === '23505') return { error: 'This account or mobile number has already joined this group.' }
   if (error) return { error: 'Could not join. Please try again.' }
   revalidatePath('/buy-together')
   revalidatePath('/buy-together/g/' + id)
   revalidatePath('/admin/buy-together')
-  return { error: '', success: 'You joined! We will email you when the group is ready.' }
+  const h = await headers()
+  const host = h.get('x-forwarded-host') ?? h.get('host') ?? ''
+  const returnPath = getStandaloneSubdomain(host) === 'buytogether'
+    ? '/g/' + id
+    : '/buy-together/g/' + id
+  redirect(returnPath)
 }
 
 export async function leaveBuyingGroup(form: FormData): Promise<void> {
