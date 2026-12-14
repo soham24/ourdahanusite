@@ -135,7 +135,33 @@ if (link) {
       await page.locator('textarea[name="inclusions"]').fill('Final on-road price including insurance, taxes, RTO and standard manufacturer warranty.')
       await page.locator('input[name="consent"]').check()
       await page.getByRole('button', { name: 'Submit quotation for admin review' }).click()
-      await page.waitForURL(new RegExp('/buy-together/g/[0-9a-f-]{36}\\$'), { timeout: 15_000 })
+      await page.waitForURL(new RegExp('/buy-together/g/[0-9a-f-]{36}, { timeout: 15_000 })
+      check(await page.getByText('Your dealer submission:').first().isVisible(), 'seller sees pending quote status')
+      check(!(await page.getByText('E2E Palghar Motors', { exact: true }).first().isVisible().catch(() => false)), 'pending quote not publicly listed')
+      await visit(`${BASE}/admin/buy-together`, 'admin dealer quote moderation')
+      await page.getByText('Dealer quotations').first().click()
+      check(await page.getByText('E2E Palghar Motors', { exact: true }).first().isVisible(), 'admin sees private dealer quote')
+      await page.getByRole('button', { name: 'Approve quote' }).first().click()
+      await page.getByText('Offer approved and visible to buyers.').first().waitFor({ timeout: 15_000 })
+      await visit(`${BASE}${groupHref}`, 'approved quote and buyer confirmation')
+      check(await page.getByText('E2E Palghar Motors', { exact: true }).first().isVisible(), 'approved quote publicly listed')
+      await page.getByRole('button', { name: "I’d buy at this price" }).first().click()
+      await page.getByRole('button', { name: /I would buy at this price/ }).first().waitFor({ timeout: 15_000 })
+      await visit(`${BASE}/admin/buy-together`, 'admin buyer decision tally')
+      await page.getByText('Dealer quotations').first().click()
+      check(await page.getByText('1 buyer confirmations').first().isVisible(), 'private buyer interest counted')
+    }
+
+  }
+}
+
+await browser.close()
+if (failures.length) {
+  console.error(`\n${failures.length} check(s) failed.`)
+  process.exit(1)
+}
+console.log('\nAll checks passed.')
+), { timeout: 15_000 })
       check(await page.getByText('Your dealer submission:').first().isVisible(), 'seller sees pending quote status')
       check(!(await page.getByText('E2E Palghar Motors', { exact: true }).first().isVisible().catch(() => false)), 'pending quote not publicly listed')
       await visit(`${BASE}/admin/buy-together`, 'admin dealer quote moderation')
