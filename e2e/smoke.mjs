@@ -108,8 +108,12 @@ if (link) {
     await page.locator('input[name="phone"]').fill('9876543210')
     await page.locator('input[name="consent"]').check()
     await page.getByRole('button', { name: /Create request & join/ }).click()
+    // The URL can change before the destination finishes streaming.
+    // Wait for actual page content, not only the URL.
     await page.waitForURL(new RegExp('/buy-together/g/[0-9a-f-]{36}$'), { timeout: 15_000 })
+    await page.getByText('Awaiting admin review').first().waitFor({ state: 'visible', timeout: 15_000 })
     check(await page.getByText('Awaiting admin review').first().isVisible(), 'new buying group pending moderation')
+    await page.getByText('1 interested buyers').first().waitFor({ state: 'visible', timeout: 15_000 })
     check(await page.getByText('1 interested buyers').first().isVisible(), 'creator counted once')
 
     await visit(`${BASE}/admin/buy-together`, 'admin Buy Together dashboard')
@@ -131,7 +135,9 @@ if (link) {
       check(await card.isVisible(), 'buying group card is clickable')
       await card.click()
       await page.waitForURL(url => url.pathname === groupHref, { timeout: 20_000 })
+      await page.getByRole('heading', { name: 'E2E Honda City bulk purchase' }).waitFor({ state: 'visible', timeout: 15_000 })
       check(await page.getByRole('heading', { name: 'E2E Honda City bulk purchase' }).isVisible(), 'click opens group detail')
+      await page.getByText('1 interested buyers').first().waitFor({ state: 'visible', timeout: 15_000 })
       check(await page.getByText('1 interested buyers').first().isVisible(), 'group progress count visible on detail')
 
       await visit(`${BASE}${groupHref}/offer`, 'dealer offer submission form')
@@ -145,6 +151,7 @@ if (link) {
       await page.locator('input[name="consent"]').check()
       await page.getByRole('button', { name: 'Submit quotation for admin review' }).click()
       await page.waitForURL(new RegExp('/buy-together/g/[0-9a-f-]{36}$'), { timeout: 15_000 })
+      await page.getByText('Your dealer submission:').first().waitFor({ state: 'visible', timeout: 15_000 })
       check(await page.getByText('Your dealer submission:').first().isVisible(), 'seller sees pending quote status')
       check(!(await page.getByText('E2E Palghar Motors', { exact: true }).first().isVisible().catch(() => false)), 'pending quote is not publicly listed')
       await visit(`${BASE}/admin/buy-together`, 'admin dealer quote moderation')
