@@ -1,3 +1,5 @@
+import { BUY_TOGETHER_ENABLED } from '@/lib/buy-together-flags'
+import { notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin-client'
 import { requireAdmin } from '@/app/actions/admin'
@@ -9,6 +11,7 @@ type Row = { id: string; title: string; category: string; brand: string; model: 
 type Member = { group_id: string; user_id: string; name: string; phone: string; email: string; locality: string; joined_at: string; notified_at: string | null }
 
 export default async function AdminBuyTogetherPage() {
+  if (!BUY_TOGETHER_ENABLED) notFound()
   await connection()
   const client = await createClient()
   await requireAdmin(client)

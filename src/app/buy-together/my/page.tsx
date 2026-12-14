@@ -1,3 +1,5 @@
+import { BUY_TOGETHER_ENABLED } from '@/lib/buy-together-flags'
+import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { headers } from 'next/headers'
 import { createClient } from '@/lib/supabase/server'
@@ -5,6 +7,7 @@ import { createAdminClient } from '@/lib/supabase/admin-client'
 import { buildStandaloneLoginHref, getStandaloneSubdomain } from '@/lib/standalone-hosts'
 
 export default async function MyBuyingGroups() {
+  if (!BUY_TOGETHER_ENABLED) notFound()
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   const h = await headers()

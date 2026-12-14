@@ -1,3 +1,4 @@
+import { BUY_TOGETHER_ENABLED } from '@/lib/buy-together-flags'
 'use client'
 
 import Link from 'next/link'
@@ -42,7 +43,7 @@ const NAV_ITEMS: NavItem[] = [
   { href: '/admin/listings', label: 'Listings', icon: MapPin, roles: MOD_ROLES },
   { href: '/admin/reviews', label: 'Reviews', icon: Star, roles: MOD_ROLES },
   { href: '/admin/jobs', label: 'Jobs', icon: BriefcaseBusiness, roles: MOD_ROLES },
-  { href: '/admin/buy-together', label: 'Buy Together', icon: ShoppingBasket, roles: ADMIN_ONLY },
+  ...(BUY_TOGETHER_ENABLED ? [{ href: '/admin/buy-together', label: 'Buy Together', icon: ShoppingBasket, roles: ADMIN_ONLY }] : []),
   { href: '/admin/featured', label: 'Featured', icon: Sparkles, roles: ADMIN_ONLY },
   { href: '/admin/polls', label: 'Polls', icon: BarChart3, roles: ADMIN_ONLY },
   { href: '/admin/competitions', label: 'Competitions', icon: Trophy, roles: ADMIN_ONLY },

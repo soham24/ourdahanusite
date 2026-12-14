@@ -1,5 +1,6 @@
 'use server'
 
+import { BUY_TOGETHER_ENABLED } from '@/lib/buy-together-flags'
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin-client'
@@ -16,6 +17,7 @@ async function adminDatabase() {
 }
 
 export async function changeBuyingGroupStatus(_prior: AdminBuyResult, form: FormData): Promise<AdminBuyResult> {
+  if (!BUY_TOGETHER_ENABLED) return { error: 'Buy Together is not enabled.' }
   const db = await adminDatabase()
   if (!db) return { error: 'Database unavailable.' }
   const groupId = cleaned(form.get('groupId'), 50)
@@ -31,6 +33,7 @@ export async function changeBuyingGroupStatus(_prior: AdminBuyResult, form: Form
 }
 
 export async function notifyBuyingGroup(_prior: AdminBuyResult, form: FormData): Promise<AdminBuyResult> {
+  if (!BUY_TOGETHER_ENABLED) return { error: 'Buy Together is not enabled.' }
   const db = await adminDatabase()
   if (!db) return { error: 'Database unavailable.' }
   if (!process.env.RESEND_API_KEY) return { error: 'Email provider is not configured.' }

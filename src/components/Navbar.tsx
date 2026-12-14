@@ -1,3 +1,4 @@
+import { BUY_TOGETHER_ENABLED } from '@/lib/buy-together-flags'
 import Image from 'next/image'
 import { BookOpen, Plus, Search, ShieldAlert, Store, UsersRound, Gamepad2, CalendarDays, BriefcaseBusiness, ShoppingBasket } from 'lucide-react'
 
@@ -14,7 +15,7 @@ const NAV_LINKS = [
   { href: buildAbsoluteUrl('/search'), label: 'Search' },
   { href: buildStandaloneUrl('appointments'), label: 'Book' },
   { href: buildStandaloneUrl('jobs'), label: 'Jobs' },
-  { href: buildStandaloneUrl('buytogether'), label: 'Buy Together' },
+  ...(BUY_TOGETHER_ENABLED ? [{ href: buildStandaloneUrl('buytogether'), label: 'Buy Together' }] : []),
 ]
 
 const MOBILE_NAV = [
@@ -24,7 +25,7 @@ const MOBILE_NAV = [
   { href: buildStandaloneUrl('appointments'), label: 'Book an Appointment', icon: CalendarDays, mr: 'भेटीची वेळ' },
   { href: buildStandaloneUrl('jobs'), label: 'Local Jobs', icon: BriefcaseBusiness, mr: 'नोकऱ्या' },
   { href: buildStandaloneUrl('find'), label: 'Find Professionals', icon: UsersRound, mr: 'कारागीर व व्यावसायिक' },
-  { href: buildStandaloneUrl('buytogether'), label: 'Buy Together', icon: ShoppingBasket, mr: 'एकत्र खरेदी' },
+  ...(BUY_TOGETHER_ENABLED ? [{ href: buildStandaloneUrl('buytogether'), label: 'Buy Together', icon: ShoppingBasket, mr: 'एकत्र खरेदी' }] : []),
   { href: buildAbsoluteUrl('/play'), label: 'Chikoo Catcher Game', icon: Gamepad2 },
   { href: buildAbsoluteUrl('/about'), label: `About ${siteConfig.name}`, icon: UsersRound },
   { href: buildAbsoluteUrl('/listings/submit'), label: 'Add Business', icon: Plus, mr: 'व्यवसाय जोडा' },

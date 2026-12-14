@@ -1,3 +1,5 @@
+import { BUY_TOGETHER_ENABLED } from '@/lib/buy-together-flags'
+import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { ArrowRight, LockKeyhole, Plus, Search, Users } from 'lucide-react'
 import { getBuyTogetherGroups } from '@/lib/data/buy-together'
@@ -5,6 +7,7 @@ import GroupList from './GroupList'
 import { connection } from 'next/server'
 
 export default async function BuyTogetherHome() {
+  if (!BUY_TOGETHER_ENABLED) notFound()
   await connection()
   const groups = await getBuyTogetherGroups()
   return <div className="space-y-9">

@@ -1,6 +1,7 @@
 'use client'
 
 import { useActionState } from 'react'
+import { siteConfig } from '@/lib/site'
 import { createBuyingGroup } from '@/app/actions/buy-together'
 import { BUY_CATEGORIES, type FormState } from '@/lib/buy-together'
 
@@ -24,7 +25,7 @@ export default function CreateForm({ email }: { email: string }) {
     </div>
     <label className="block text-sm font-semibold">Your locality<input name="locality" maxLength={80} placeholder="e.g. Dahanu West" className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2.5 font-normal" /></label>
     <p className="text-xs text-gray-500">Signed in as {email}.</p>
-    <label className="flex items-start gap-2 text-sm"><input type="checkbox" name="consent" value="yes" required className="mt-1" /><span>I agree that OurDahanu may securely store my details and contact me about this group. Only admins can view buyers’ contact details. Joining is non-binding.</span></label>
+    <label className="flex items-start gap-2 text-sm"><input type="checkbox" name="consent" value="yes" required className="mt-1" /><span>I agree that OurDahanu may securely store my details and contact me about this group. Only admins can view buyers’ contact details. Joining is non-binding. See our <a className="font-semibold underline" href={`https://${siteConfig.domain}/privacy`}>Privacy Policy</a> and <a className="font-semibold underline" href={`https://${siteConfig.domain}/terms`}>Terms</a>.</span></label>
     {state.error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{state.error}</p>}
     <button disabled={pending} type="submit" className="od-button-primary w-full px-4 py-3 text-sm disabled:opacity-50">{pending ? 'Creating…' : 'Create request & join as buyer #1'}</button>
   </form>

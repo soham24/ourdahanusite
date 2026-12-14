@@ -1,5 +1,6 @@
 'use server'
 
+import { BUY_TOGETHER_ENABLED } from '@/lib/buy-together-flags'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { headers } from 'next/headers'
@@ -17,6 +18,7 @@ async function buyer() {
 }
 
 export async function createBuyingGroup(_previous: FormState, form: FormData): Promise<FormState> {
+  if (!BUY_TOGETHER_ENABLED) return { error: 'Buy Together is not open yet.' }
   const user = await buyer()
   if (!user) return { error: 'Log in with Google before creating a group.' }
   const group = parseGroup(form)
@@ -27,8 +29,9 @@ export async function createBuyingGroup(_previous: FormState, form: FormData): P
   if (!db) return { error: 'The service is temporarily unavailable.' }
 
   const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()
-  const { count } = await db.from('buy_together_groups')
+  const { count, error: rateError } = await db.from('buy_together_groups')
     .select('id', { count: 'exact', head: true }).eq('created_by', user.id).gte('created_at', oneDayAgo)
+  if (rateError) return { error: 'Could not verify posting limits. Please try again.' }
   if ((count ?? 0) >= 3) return { error: 'You can suggest up to three groups per day.' }
 
   const { data, error } = await db.from('buy_together_groups')
@@ -53,6 +56,7 @@ export async function createBuyingGroup(_previous: FormState, form: FormData): P
 }
 
 export async function joinBuyingGroup(_previous: FormState, form: FormData): Promise<FormState> {
+  if (!BUY_TOGETHER_ENABLED) return { error: 'Buy Together is not open yet.' }
   const user = await buyer()
   if (!user) return { error: 'Log in with Google before joining.' }
   const id = cleaned(form.get('groupId'), 50)
@@ -81,6 +85,7 @@ export async function joinBuyingGroup(_previous: FormState, form: FormData): Pro
 }
 
 export async function leaveBuyingGroup(form: FormData): Promise<void> {
+  if (!BUY_TOGETHER_ENABLED) return
   const user = await buyer()
   if (!user) return
   const id = cleaned(form.get('groupId'), 50)
