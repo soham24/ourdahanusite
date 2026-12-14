@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ArrowRight, LockKeyhole, Plus, Search, ShoppingBasket, Users } from 'lucide-react'
+import { ArrowRight, LockKeyhole, Plus, Search, Users } from 'lucide-react'
 import { getBuyTogetherGroups } from '@/lib/data/buy-together'
 import GroupList from './GroupList'
 import { connection } from 'next/server'
@@ -19,7 +19,7 @@ export default async function BuyTogetherHome() {
         <div key={title} className="rounded-2xl border border-stone-200 bg-white p-5"><Icon size={24} className="text-[var(--od-brand)]" /><h2 className="mt-3 font-bold">{title}</h2><p className="mt-2 text-sm leading-6 text-gray-600">{body}</p></div>)}
     </section>
     <section id="groups">
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-display text-3xl">Open buying groups</h2><p className="text-sm text-gray-500">Real interest, counted privately. No discounts guaranteed.</p></div><Link href="/buy-together/new" className="text-sm font-bold text-[var(--od-brand)] hover:underline">Can't find yours? Start one →</Link></div>
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-display text-3xl">Open buying groups</h2><p className="text-sm text-gray-500">Real interest, counted privately. No discounts guaranteed.</p></div><Link href="/buy-together/new" className="text-sm font-bold text-[var(--od-brand)] hover:underline">Can&apos;t find yours? Start one →</Link></div>
       <GroupList groups={groups} />
     </section>
   </div>
