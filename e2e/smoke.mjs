@@ -66,7 +66,7 @@ if (BUY_TOGETHER) {
   const homepageBuyTogether = page.getByTestId('home-buy-together-feature')
   check(await homepageBuyTogether.isVisible(), 'homepage prominently advertises Buy Together')
   check(
-    await homepageBuyTogether.getAttribute('href') === 'https://buytogether.ourdahanu.in/',
+    await homepageBuyTogether.getAttribute('href') === `${BASE.replace('://localhost', '://buytogether.localhost')}/`,
     'homepage Buy Together promo links to the standalone product',
   )
   await visit(`${BASE}/buy-together`, 'Buy Together public board')
