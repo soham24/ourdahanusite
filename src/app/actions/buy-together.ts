@@ -2,9 +2,10 @@
 
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
+import { headers } from 'next/headers'
 
 import { cleaned, parseGroup, parseMember, validGroupId, type FormState } from '@/lib/buy-together'
-import { buildStandaloneUrl } from '@/lib/standalone-hosts'
+import { getStandaloneSubdomain } from '@/lib/standalone-hosts'
 import { createAdminClient } from '@/lib/supabase/admin-client'
 import { createClient } from '@/lib/supabase/server'
 
@@ -43,7 +44,12 @@ export async function createBuyingGroup(_previous: FormState, form: FormData): P
     return { error: 'Could not save your details. Please try again.' }
   }
   revalidatePath('/admin/buy-together')
-  redirect(buildStandaloneUrl('buytogether', '/g/' + data.id))
+  const h = await headers()
+  const host = h.get('x-forwarded-host') ?? h.get('host') ?? ''
+  const returnPath = getStandaloneSubdomain(host) === 'buytogether'
+    ? '/g/' + data.id
+    : '/buy-together/g/' + data.id
+  redirect(returnPath)
 }
 
 export async function joinBuyingGroup(_previous: FormState, form: FormData): Promise<FormState> {

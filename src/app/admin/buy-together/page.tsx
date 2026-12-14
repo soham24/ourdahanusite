@@ -3,11 +3,13 @@ import { createAdminClient } from '@/lib/supabase/admin-client'
 import { requireAdmin } from '@/app/actions/admin'
 import AdminGroupControls from './AdminGroupControls'
 import Link from 'next/link'
+import { connection } from 'next/server'
 
 type Row = { id: string; title: string; category: string; area: string; target_count: number; status: string; created_at: string }
 type Member = { group_id: string; user_id: string; name: string; phone: string; email: string; locality: string; joined_at: string; notified_at: string | null }
 
 export default async function AdminBuyTogetherPage() {
+  await connection()
   const client = await createClient()
   await requireAdmin(client)
   const db = createAdminClient()

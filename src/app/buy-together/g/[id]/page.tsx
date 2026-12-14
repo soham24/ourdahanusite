@@ -7,6 +7,7 @@ import { getBuyTogetherGroup, isBuyTogetherMember } from '@/lib/data/buy-togethe
 import { createClient } from '@/lib/supabase/server'
 import { buildStandaloneLoginHref, getStandaloneSubdomain } from '@/lib/standalone-hosts'
 import BuyerForm from '../../BuyerForm'
+import { getUserRole } from '@/app/actions/admin'
 
 export default async function BuyingGroupDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -16,7 +17,10 @@ export default async function BuyingGroupDetail({ params }: { params: Promise<{ 
   const db = await createClient()
   const { data: { user } } = await db.auth.getUser()
   const joined = user ? await isBuyTogetherMember(id, user.id) : false
-  if (group.status === 'pending' && user?.id !== group.created_by) notFound()
+  if (group.status === 'pending' && user?.id !== group.created_by) {
+    const { role } = await getUserRole(db)
+    if (role !== 'admin') notFound()
+  }
   const canJoin = group.status === 'open'
   const h = await headers()
   const host = h.get('x-forwarded-host') ?? h.get('host') ?? 'buytogether.ourdahanu.in'
