@@ -18,13 +18,13 @@ export async function getBuyTogetherGroups(): Promise<PublicBuyGroup[]> {
   const groups = (data ?? []) as Omit<BuyGroup, 'created_by'>[]
   if (groups.length === 0) return []
   const ids = groups.map((group) => group.id)
-  const members = await db.from('buy_together_members').select('group_id').in('group_id', ids)
-  if (members.error) {
-    console.error('[buy-together] count unavailable:', members.error.code)
+  const countsResult = await db.rpc('buy_together_member_counts', { group_ids: ids })
+  if (countsResult.error) {
+    console.error('[buy-together] count unavailable:', countsResult.error.code)
     return []
   }
   const counts = new Map<string, number>()
-  for (const row of members.data ?? []) counts.set(row.group_id, (counts.get(row.group_id) ?? 0) + 1)
+  for (const row of countsResult.data ?? []) counts.set(row.group_id, Number(row.member_count))
   return groups.map((group) => ({ ...group, memberCount: counts.get(group.id) ?? 0 }))
 }
 

@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   },
 }
 
-const LAST_UPDATED = 'July 14, 2026'
+const LAST_UPDATED = 'December 14, 2026'
 const CONTACT_EMAIL = siteConfig.contactEmail
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
@@ -106,6 +106,12 @@ export default function PrivacyPolicyPage() {
             can see how many people viewed it &mdash; never who. &ldquo;Looking for work&rdquo; profiles show only a first
             name and are hidden from search engines. You can close your post at any time, and deleting your account
             deletes your posts.</p>
+        </Section>
+
+        <Section title="Buy Together: private group-buying enquiries">
+          <p>On our Buy Together feature (buytogether.{siteConfig.domain}), you can suggest an item and express interest in joining a group. We collect the product, brand, model, town, your name, sign-in email, mobile number, optional locality, and the time you gave consent. We use these details to count distinct buyers, prevent duplicate or abusive entries, coordinate group offers, and send you updates specifically about the group you joined.</p>
+          <p>Other buyers can see a group&rsquo;s product details, area and number of interested participants, but not names, emails or phone numbers. OurDahanu administrators can see registered buyers&rsquo; contact details. We do not give buyers&rsquo; individual contact information to dealers without separate permission. Our transactional email provider processes email addresses to deliver updates.</p>
+          <p>Participation is free and non-binding. Leaving a group removes your active registration and its contact details from the group database, although email delivery records may be retained by the provider. A group you created may remain visible after you leave; contact us to request removal of public content you submitted or for other data requests.</p>
         </Section>
 
         <Section title="Your consent choices (EEA, UK & Switzerland)">

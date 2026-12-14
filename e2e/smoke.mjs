@@ -13,6 +13,7 @@ import { chromium } from 'playwright'
 const BASE = (process.env.BASE_URL || 'http://localhost:3000').replace(/\/$/, '')
 const INBOX = process.env.INBOX_URL || 'http://127.0.0.1:54324'
 const ADMIN = process.env.E2E_ADMIN_EMAIL || 'admin@example.com'
+const BUY_TOGETHER = process.env.NEXT_PUBLIC_BUY_TOGETHER_ENABLED === 'true'
 const PAGES = ['/', '/listings', '/guides', '/emergency', '/jobs', '/search', '/about']
 
 const failures = []
@@ -59,6 +60,17 @@ const subdomainBase = BASE.replace('://localhost', '://seaside-thali.localhost')
 await visit(`${subdomainBase}/`, 'business subdomain')
 check(await page.locator('text=Seaside Thali House').first().isVisible(), 'business subdomain shows that business')
 
+// ── Buy Together (on for disposable local E2E only) ────────────────────
+if (BUY_TOGETHER) {
+  await visit(`${BASE}/buy-together`, 'Buy Together public board')
+  check(await page.locator('text=More buyers.').first().isVisible(), 'Buy Together public headline')
+  const buyHost = BASE.replace('://localhost', '://buytogether.localhost')
+  await visit(`${buyHost}/`, 'Buy Together standalone subdomain')
+  check(await page.locator('text=More buyers.').first().isVisible(), 'Buy Together standalone routing')
+  await visit(`${BASE}/buy-together/new`, 'Buy Together login gate')
+  check(await page.locator('text=Sign in to start a group').first().isVisible(), 'Buy Together requires authentication')
+}
+
 // ── Sign in through the local inbox ──────────────────────────────────────
 await fetch(`${INBOX}/api/v1/messages`, { method: 'DELETE' })
 await page.goto(`${BASE}/login?next=/admin`)
@@ -87,6 +99,30 @@ if (link) {
   // ── Signed in ──────────────────────────────────────────────────────────
   for (const path of [...PAGES, '/admin', '/profile']) await visit(`${BASE}${path}`, `signed in ${path}`)
   check(await page.locator('text=Sign out').first().isVisible(), 'signed in: navbar offers Sign out')
+
+  if (BUY_TOGETHER) {
+    await visit(`${BASE}/buy-together/new`, 'signed in Buy Together create form')
+    await page.locator('input[name="title"]').fill('E2E Honda City bulk purchase')
+    await page.locator('select[name="category"]').selectOption('cars')
+    await page.locator('input[name="name"]').fill('E2E Buyer')
+    await page.locator('input[name="phone"]').fill('9876543210')
+    await page.locator('input[name="consent"]').check()
+    await page.getByRole('button', { name: /Create request & join/ }).click()
+    await page.waitForURL(new RegExp('/buy-together/g/[0-9a-f-]{36}$'), { timeout: 15_000 })
+    check(await page.getByText('Awaiting admin review').first().isVisible(), 'new buying group pending moderation')
+    check(await page.getByText('1 interested buyers').first().isVisible(), 'creator counted once')
+
+    await visit(`${BASE}/admin/buy-together`, 'admin Buy Together dashboard')
+    check(await page.getByText('E2E Honda City bulk purchase').first().isVisible(), 'admin sees group')
+    check(await page.getByText('E2E Buyer').first().isVisible().catch(() => false) === false, 'buyer list closed by default')
+    await page.getByText('Private buyer list').first().click()
+    check(await page.getByText('E2E Buyer').first().isVisible(), 'admin can read private buyer details')
+    await page.locator('select[name="status"]').first().selectOption('open')
+    await page.getByRole('button', { name: 'Save' }).first().click()
+    await page.getByText('Status updated.').first().waitFor({ timeout: 15_000 })
+    await visit(`${BASE}/buy-together`, 'approved Buy Together group board')
+    check(await page.getByText('E2E Honda City bulk purchase').first().isVisible(), 'approved group is public')
+  }
 }
 
 await browser.close()

@@ -109,6 +109,13 @@ for (const identity of [null, otherId]) {
     await assert.rejects(db.query(`SELECT * FROM public.${table}`), /permission denied/, `private ${table} for ${identity ? 'user' : 'anon'}`)
   }
 }
+  // The aggregate RPC is private too: clients must never use it to probe
+  // the number of buyers in non-public/pending groups.
+  await assert.rejects(
+    db.query('SELECT * FROM public.buy_together_member_counts(ARRAY[]::uuid[])'),
+    /permission denied/,
+    'aggregate count function must not be callable by buyers',
+  )
 await db.exec('RESET ROLE')
 
 const ownerId = userId

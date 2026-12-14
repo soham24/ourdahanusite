@@ -1,5 +1,6 @@
 'use client'
 
+import { siteConfig } from '@/lib/site'
 import { useActionState } from 'react'
 import type { FormState } from '@/lib/buy-together'
 
@@ -20,7 +21,7 @@ export default function BuyerForm({ action, kind, groupId, email }: {
     </div>
     <label className="block text-sm font-semibold">Area (optional) <input name="locality" maxLength={80} placeholder="e.g. Dahanu West" className="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2.5 font-normal" /></label>
     <p className="text-xs text-gray-500">Your sign-in email: {email}</p>
-    <label className="flex items-start gap-2 text-sm leading-6"><input type="checkbox" name="consent" value="yes" required className="mt-1.5" /><span>I agree that OurDahanu may store these details and contact me by email or phone about this group. My identity stays hidden from other buyers. Joining does not require me to purchase anything.</span></label>
+    <label className="flex items-start gap-2 text-sm leading-6"><input type="checkbox" name="consent" value="yes" required className="mt-1.5" /><span>I agree that OurDahanu may store these details and contact me by email or phone about this group. My identity stays hidden from other buyers. Joining does not require me to purchase anything. Read our <a className="font-semibold underline" href={`https://${siteConfig.domain}/privacy`}>Privacy Policy</a> and <a className="font-semibold underline" href={`https://${siteConfig.domain}/terms`}>Terms</a>.</span></label>
     {state.error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{state.error}</p>}
     {state.success && <p role="status" className="rounded-lg bg-green-50 p-3 text-sm text-green-700">{state.success}</p>}
     <button type="submit" disabled={pending || Boolean(state.success)} className="od-button-primary w-full rounded-xl px-4 py-3 text-sm disabled:opacity-50">

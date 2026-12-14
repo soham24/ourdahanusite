@@ -1,3 +1,4 @@
+import { BUY_TOGETHER_ENABLED } from '@/lib/buy-together-flags'
 import Link from 'next/link'
 import { headers } from 'next/headers'
 import { notFound } from 'next/navigation'
@@ -10,6 +11,7 @@ import BuyerForm from '../../BuyerForm'
 import { getUserRole } from '@/app/actions/admin'
 
 export default async function BuyingGroupDetail({ params }: { params: Promise<{ id: string }> }) {
+  if (!BUY_TOGETHER_ENABLED) notFound()
   const { id } = await params
   if (!validGroupId(id)) notFound()
   const group = await getBuyTogetherGroup(id)

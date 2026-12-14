@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   },
 }
 
-const LAST_UPDATED = 'August 12, 2026'
+const LAST_UPDATED = 'December 14, 2026'
 const ENTITY_NAME = `${siteConfig.name}`
 const CONTACT_EMAIL = siteConfig.contactEmail
 
@@ -75,6 +75,12 @@ export default async function TermsPage() {
             seller.</p>
           <p>Delivery and fulfilment times are not fixed platform-wide — they depend on the item and the individual
             seller. Check with the seller directly if you need a delivery estimate.</p>
+        </Section>
+
+        <Section title="Buy Together: expressions of interest only">
+          <p>Buy Together helps local people discover others interested in buying the same product. Starting or joining a group is free, voluntary, and <strong className="font-semibold text-[#2E1205]">does not form a purchase commitment or a contract</strong>. Counts are expressions of interest rather than confirmed orders.</p>
+          <p>We may review, reject, close, or combine duplicate or misleading requests, and may contact dealers to seek offers. Reaching a target number of buyers does not guarantee any discount, product, stock, seller participation, or timeline. Any final price, taxes, delivery, warranty, financing, payment, cancellation, and sale terms are between each buyer and the seller they choose.</p>
+          <p>We do not collect or hold deposits for Buy Together in this release. Never send money to someone claiming to represent a group without independently verifying the seller. No participant&rsquo;s phone number or email address is shared with sellers without the participant&rsquo;s separate permission. You can leave an active group and ask us to remove personal data through our <Link href="/privacy" className={linkClass}>Privacy Policy</Link>.</p>
         </Section>
 
         <Section title="Listing your business">

@@ -1,3 +1,5 @@
+import { BUY_TOGETHER_ENABLED } from '@/lib/buy-together-flags'
+import { notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin-client'
 import { requireAdmin } from '@/app/actions/admin'
@@ -9,6 +11,7 @@ type Row = { id: string; title: string; category: string; brand: string; model: 
 type Member = { group_id: string; user_id: string; name: string; phone: string; email: string; locality: string; joined_at: string; notified_at: string | null }
 
 export default async function AdminBuyTogetherPage() {
+  if (!BUY_TOGETHER_ENABLED) notFound()
   await connection()
   const client = await createClient()
   await requireAdmin(client)
@@ -42,7 +45,7 @@ export default async function AdminBuyTogetherPage() {
         <AdminGroupControls groupId={g.id} status={g.status} count={list.length} target={g.target_count} unnotified={list.filter(m => !m.notified_at).length} />
         <details className="mt-4 rounded-lg bg-stone-50 p-3">
           <summary className="cursor-pointer text-sm font-bold">Private buyer list ({list.length}) · admin only</summary>
-          <div className="mt-3 overflow-x-auto"><table className="w-full min-w-[600px] text-left text-xs"><thead><tr className="border-b"><th className="p-2">Name</th><th className="p-2">Phone</th><th className="p-2">Email</th><th className="p-2">Locality</th><th className="p-2">Email sent</th></tr></thead><tbody>{list.map(m => <tr key={m.user_id} className="border-b"><td className="p-2">{m.name}</td><td className="p-2">{m.phone}</td><td className="p-2">{m.email}</td><td className="p-2">{m.locality || '—'}</td><td className="p-2">{m.notified_at ? 'Yes' : 'No'}</td></tr>)}</tbody></table></div>
+          <div className="mt-3 overflow-x-auto"><table className="w-full min-w-[600px] text-left text-xs"><thead><tr className="border-b"><th className="p-2">Name</th><th className="p-2">Phone</th><th className="p-2">Email</th><th className="p-2">Locality</th><th className="p-2">Email submitted</th></tr></thead><tbody>{list.map(m => <tr key={m.user_id} className="border-b"><td className="p-2">{m.name}</td><td className="p-2">{m.phone}</td><td className="p-2">{m.email}</td><td className="p-2">{m.locality || '—'}</td><td className="p-2">{m.notified_at ? 'Yes' : 'No'}</td></tr>)}</tbody></table></div>
         </details>
       </section>
     })}
