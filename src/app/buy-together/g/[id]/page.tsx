@@ -1,5 +1,6 @@
 import { BUY_TOGETHER_ENABLED } from '@/lib/buy-together-flags'
 import Link from 'next/link'
+import { connection } from 'next/server'
 import { headers } from 'next/headers'
 import { notFound } from 'next/navigation'
 import { joinBuyingGroup, leaveBuyingGroup } from '@/app/actions/buy-together'
@@ -15,22 +16,27 @@ import { getUserRole } from '@/app/actions/admin'
 
 export default async function BuyingGroupDetail({ params }: { params: Promise<{ id: string }> }) {
   if (!BUY_TOGETHER_ENABLED) notFound()
+  // This route reads session and live data: do not prerender the Supabase
+  // fetches under cacheComponents (which causes hanging-promise errors).
+  await connection()
   const { id } = await params
   if (!validGroupId(id)) notFound()
-  const group = await getBuyTogetherGroup(id)
+  // Start the group and session lookups together instead of waiting for each.
+  const [group, db] = await Promise.all([getBuyTogetherGroup(id), createClient()])
   if (!group) notFound()
-  const db = await createClient()
-  const { data: { user } } = await db.auth.getUser()
-  const joined = user ? await isBuyTogetherMember(id, user.id) : false
+  const [{ data: { user } }, offers] = await Promise.all([
+    db.auth.getUser(),
+    group.status === 'pending' ? Promise.resolve([]) : getPublicOffersForGroup(id),
+  ])
   if (group.status === 'pending' && user?.id !== group.created_by) {
     const { role } = await getUserRole(db)
     if (role !== 'admin') notFound()
   }
-  const offers = group.status === 'pending' ? [] : await getPublicOffersForGroup(id)
-  const [myDecision, myDealerOffer] = user ? await Promise.all([
-    joined ? getMyBuyerDecision(id, user.id) : Promise.resolve(null),
+  const [joined, myDealerOffer] = user ? await Promise.all([
+    isBuyTogetherMember(id, user.id),
     getMyOfferForGroup(id, user.id),
-  ]) : [null, null]
+  ]) : [false, null]
+  const myDecision = user && joined ? await getMyBuyerDecision(id, user.id) : null
   const canJoin = group.status === 'open'
   const h = await headers()
   const host = h.get('x-forwarded-host') ?? h.get('host') ?? 'buytogether.ourdahanu.in'

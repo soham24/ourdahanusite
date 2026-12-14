@@ -1,3 +1,4 @@
+import { connection } from 'next/server'
 import { BUY_TOGETHER_ENABLED } from '@/lib/buy-together-flags'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
@@ -8,6 +9,7 @@ import CreateForm from './CreateForm'
 
 export default async function NewBuyingGroupPage() {
   if (!BUY_TOGETHER_ENABLED) notFound()
+  await connection()
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user?.email) {

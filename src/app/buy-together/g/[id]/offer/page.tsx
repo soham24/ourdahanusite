@@ -1,3 +1,4 @@
+import { connection } from 'next/server'
 import Link from 'next/link'
 import { headers } from 'next/headers'
 import { notFound } from 'next/navigation'
@@ -11,6 +12,7 @@ import DealerOfferForm from './DealerOfferForm'
 
 export default async function OfferQuotePage({ params }: { params: Promise<{ id: string }> }) {
   if (!BUY_TOGETHER_ENABLED) notFound()
+  await connection()
   const { id } = await params
   if (!validGroupId(id)) notFound()
   const group = await getBuyTogetherGroup(id)
