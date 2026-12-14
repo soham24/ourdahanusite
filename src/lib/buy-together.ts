@@ -27,7 +27,7 @@ export type BuyGroup = {
   created_at: string
 }
 
-export type PublicBuyGroup = BuyGroup & { memberCount: number }
+export type PublicBuyGroup = Omit<BuyGroup, 'created_by'> & { memberCount: number }
 
 export const CATEGORY_LABELS: Record<BuyCategory, string> =
   Object.fromEntries(BUY_CATEGORIES.map((entry) => [entry.value, entry.label])) as Record<BuyCategory, string>

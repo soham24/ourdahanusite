@@ -3,18 +3,19 @@ import 'server-only'
 import { createAdminClient } from '@/lib/supabase/admin-client'
 import type { BuyGroup, PublicBuyGroup } from '@/lib/buy-together'
 
-const GROUP_COLUMNS = 'id, title, category, brand, model, details, area, target_count, status, created_by, created_at'
+const PUBLIC_GROUP_COLUMNS = 'id, title, category, brand, model, details, area, target_count, status, created_at'
+const GROUP_COLUMNS = PUBLIC_GROUP_COLUMNS + ', created_by'
 
 export async function getBuyTogetherGroups(): Promise<PublicBuyGroup[]> {
   const db = createAdminClient()
   if (!db) return []
   const { data, error } = await db.from('buy_together_groups')
-    .select(GROUP_COLUMNS).in('status', ['open', 'negotiating']).order('created_at', { ascending: false }).limit(100)
+    .select(PUBLIC_GROUP_COLUMNS).in('status', ['open', 'negotiating']).order('created_at', { ascending: false }).limit(100)
   if (error) {
     console.error('[buy-together] public board unavailable:', error.code)
     return []
   }
-  const groups = (data ?? []) as BuyGroup[]
+  const groups = (data ?? []) as Omit<BuyGroup, 'created_by'>[]
   if (groups.length === 0) return []
   const ids = groups.map((group) => group.id)
   const members = await db.from('buy_together_members').select('group_id').in('group_id', ids)

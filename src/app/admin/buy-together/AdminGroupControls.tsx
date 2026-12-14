@@ -1,10 +1,11 @@
 'use client'
 
 import { useActionState } from 'react'
-import { changeBuyingGroupStatus, notifyBuyingGroup, type AdminBuyResult } from '@/app/actions/admin-buy-together'
+import { changeBuyingGroupStatus, notifyBuyingGroup } from '@/app/actions/admin-buy-together'
+import type { FormState } from '@/lib/buy-together'
 
 function StatusControl({ groupId, status }: { groupId: string; status: string }) {
-  const [state, action, pending] = useActionState<AdminBuyResult, FormData>(changeBuyingGroupStatus, { error: '' })
+  const [state, action, pending] = useActionState<FormState, FormData>(changeBuyingGroupStatus, { error: '' })
   return <form action={action} className="flex flex-wrap items-center gap-2">
     <input type="hidden" name="groupId" value={groupId} />
     <select name="status" defaultValue={status} className="rounded-lg border px-2 py-2 text-sm">
@@ -17,7 +18,7 @@ function StatusControl({ groupId, status }: { groupId: string; status: string })
 }
 
 function NotifyControl({ groupId, count, target, unnotified }: { groupId: string; count: number; target: number; unnotified: number }) {
-  const [state, action, pending] = useActionState<AdminBuyResult, FormData>(notifyBuyingGroup, { error: '' })
+  const [state, action, pending] = useActionState<FormState, FormData>(notifyBuyingGroup, { error: '' })
   return <form action={action} className="flex flex-wrap items-center gap-2">
     <input type="hidden" name="groupId" value={groupId} />
     <button disabled={pending || count < target || unnotified === 0} className="rounded-lg bg-amber-600 px-3 py-2 text-xs font-bold text-white disabled:opacity-50">

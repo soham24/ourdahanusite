@@ -4,10 +4,10 @@ import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin-client'
 import { requireAdmin } from '@/app/actions/admin'
-import { cleaned, validGroupId } from '@/lib/buy-together'
+import { cleaned, validGroupId, type FormState } from '@/lib/buy-together'
 import { buildStandaloneUrl } from '@/lib/standalone-hosts'
 
-export type AdminBuyResult = { error: string; success?: string }
+type AdminBuyResult = FormState
 
 async function adminDatabase() {
   const client = await createClient()
