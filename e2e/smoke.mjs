@@ -125,6 +125,15 @@ if (link) {
     const groupHref = await page.locator('a[href^="/buy-together/g/"]').filter({ hasText: 'E2E Honda City bulk purchase' }).first().getAttribute('href')
     check(Boolean(groupHref), 'approved group has a detail link')
     if (groupHref) {
+      // A click should immediately show feedback and then display the
+      // destination, rather than leave the card looking unresponsive.
+      const card = page.locator(`a[href="${groupHref}"]`)
+      check(await card.isVisible(), 'buying group card is clickable')
+      await card.click()
+      await page.waitForURL(url => url.pathname === groupHref, { timeout: 20_000 })
+      check(await page.getByRole('heading', { name: 'E2E Honda City bulk purchase' }).isVisible(), 'click opens group detail')
+      check(await page.getByText('1 interested buyers').first().isVisible(), 'group progress count visible on detail')
+
       await visit(`${BASE}${groupHref}/offer`, 'dealer offer submission form')
       await page.locator('input[name="dealer_name"]').fill('E2E Palghar Motors')
       await page.locator('input[name="dealer_location"]').fill('Palghar')
