@@ -108,7 +108,7 @@ if (link) {
     await page.locator('input[name="phone"]').fill('9876543210')
     await page.locator('input[name="consent"]').check()
     await page.getByRole('button', { name: /Create request & join/ }).click()
-    await page.waitForURL(/\\/buy-together\\/g\\/[0-9a-f-]{36}$/, { timeout: 15_000 })
+    await page.waitForURL(new RegExp('/buy-together/g/[0-9a-f-]{36}$'), { timeout: 15_000 })
     check(await page.getByText('Awaiting admin review').first().isVisible(), 'new buying group pending moderation')
     check(await page.getByText('1 interested buyers').first().isVisible(), 'creator counted once')
 
