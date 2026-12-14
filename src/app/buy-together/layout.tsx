@@ -23,6 +23,8 @@ export default function BuyTogetherLayout({ children }: { children: React.ReactN
     </div>
     <main className="mx-auto max-w-6xl px-4 py-8">{children}</main>
     <footer className="mt-12 border-t bg-white px-4 py-6 text-center text-xs text-gray-500">
+      <p className="mb-2">Participation is free and non-binding; no price or discount is guaranteed.</p>
+      <p className="mb-2"><a className="underline" href={`https://${siteConfig.domain}/privacy`}>Privacy</a> · <a className="underline" href={`https://${siteConfig.domain}/terms`}>Terms</a></p>
       Part of <a href={`https://${siteConfig.domain}`} className="font-semibold underline">{siteConfig.name}</a>. Joining is free and does not commit you to buy. Your contact details are private.
     </footer>
   </div>
