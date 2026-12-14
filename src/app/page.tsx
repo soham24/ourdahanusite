@@ -12,6 +12,8 @@ import {
 import { getCachedPricingConfig } from '@/lib/data/pricing'
 
 import HeroSection from './page-components/HeroSection'
+import BuyTogetherHomeSection from './page-components/BuyTogetherHomeSection'
+import { BUY_TOGETHER_ENABLED } from '@/lib/buy-together-flags'
 import FeaturedSpotlight from './page-components/FeaturedSpotlight'
 import CategoryGrid from './page-components/CategoryGrid'
 import FindProfessionalsSection from './page-components/FindProfessionalsSection'
@@ -73,6 +75,7 @@ export default function HomePage() {
     <>
       <HeroSection />
       <TelegramNotificationPrompt />
+      {BUY_TOGETHER_ENABLED && <BuyTogetherHomeSection />}
 
       <Suspense fallback={<HomeSectionSkeleton variant="bar" />}>
         <StatsAndCategoriesAsync />

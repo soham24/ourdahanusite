@@ -62,6 +62,13 @@ check(await page.locator('text=Seaside Thali House').first().isVisible(), 'busin
 
 // ── Buy Together (on for disposable local E2E only) ────────────────────
 if (BUY_TOGETHER) {
+  await visit(`${BASE}/`, 'homepage Buy Together promo')
+  const homepageBuyTogether = page.getByTestId('home-buy-together-feature')
+  check(await homepageBuyTogether.isVisible(), 'homepage prominently advertises Buy Together')
+  check(
+    await homepageBuyTogether.getAttribute('href') === 'https://buytogether.ourdahanu.in/',
+    'homepage Buy Together promo links to the standalone product',
+  )
   await visit(`${BASE}/buy-together`, 'Buy Together public board')
   check(await page.locator('text=More buyers.').first().isVisible(), 'Buy Together public headline')
   const buyHost = BASE.replace('://localhost', '://buytogether.localhost')
