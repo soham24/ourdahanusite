@@ -5,7 +5,7 @@ import AdminGroupControls from './AdminGroupControls'
 import Link from 'next/link'
 import { connection } from 'next/server'
 
-type Row = { id: string; title: string; category: string; area: string; target_count: number; status: string; created_at: string }
+type Row = { id: string; title: string; category: string; brand: string; model: string; details: string; area: string; target_count: number; status: string; created_at: string }
 type Member = { group_id: string; user_id: string; name: string; phone: string; email: string; locality: string; joined_at: string; notified_at: string | null }
 
 export default async function AdminBuyTogetherPage() {
@@ -15,7 +15,7 @@ export default async function AdminBuyTogetherPage() {
   const db = createAdminClient()
   if (!db) return <p>Service-role database connection is unavailable.</p>
   const { data: rows, error } = await db.from('buy_together_groups')
-    .select('id,title,category,area,target_count,status,created_at').order('created_at', { ascending: false }).limit(100)
+    .select('id,title,category,brand,model,details,area,target_count,status,created_at').order('created_at', { ascending: false }).limit(100)
   if (error) return <p>Cannot load buying groups.</p>
   const groups = (rows ?? []) as Row[]
   const ids = groups.map(x => x.id)
@@ -36,7 +36,7 @@ export default async function AdminBuyTogetherPage() {
       return <section key={g.id} className="rounded-xl border bg-white p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div><div className="text-xs font-bold uppercase text-amber-700">{g.category} · {g.status}</div>
-            <h2 className="mt-1 text-lg font-bold">{g.title}</h2><p className="text-sm text-gray-500">{g.area} · {list.length} / {g.target_count} interested</p></div>
+            <h2 className="mt-1 text-lg font-bold">{g.title}</h2><p className="text-sm text-gray-500">{g.area} · {list.length} / {g.target_count} interested</p>{(g.brand || g.model) && <p className="mt-1 text-sm font-medium text-gray-700">{[g.brand, g.model].filter(Boolean).join(' · ')}</p>}{g.details && <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-gray-600">{g.details}</p>}</div>
           <Link href={`/buy-together/g/${g.id}`} className="text-xs font-bold text-blue-700">View group →</Link>
         </div>
         <AdminGroupControls groupId={g.id} status={g.status} count={list.length} target={g.target_count} unnotified={list.filter(m => !m.notified_at).length} />
