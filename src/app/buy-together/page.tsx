@@ -18,7 +18,7 @@ export default async function BuyTogetherHome() {
       <div className="mt-7 flex flex-wrap gap-3"><Link href="/buy-together/new" className="rounded-xl bg-orange-300 px-5 py-3 text-sm font-bold text-[#301b12] hover:bg-orange-200">Start a buying group <Plus className="ml-1 inline" size={16} /></Link><a href="#groups" className="rounded-xl border border-orange-200/40 px-5 py-3 text-sm font-bold hover:bg-white/10">Explore groups <ArrowRight className="ml-1 inline" size={16} /></a></div>
     </section>
     <section className="grid gap-3 sm:grid-cols-3">
-      {[{ icon: Search, title: 'Find your item', body: 'Browse existing requests, or create one for the exact product you want.' }, { icon: Users, title: 'Build the group', body: 'Each interested person joins once. Everyone can see the count, not who joined.' }, { icon: LockKeyhole, title: 'Negotiate privately', body: 'Only OurDahanu admins see contact details. We email interested buyers individually.' }].map(({ icon: Icon, title, body }) =>
+      {[{ icon: Search, title: 'Find your item', body: 'Browse existing requests, or create one for the exact product you want.' }, { icon: Users, title: 'Build the group', body: 'Each interested person joins once. Everyone can see the count, not who joined.' }, { icon: LockKeyhole, title: 'Negotiate privately', body: 'Admin-reviewed dealers compete on price; only you decide whether an offer works for you.' }].map(({ icon: Icon, title, body }) =>
         <div key={title} className="rounded-2xl border border-stone-200 bg-white p-5"><Icon size={24} className="text-[var(--od-brand)]" /><h2 className="mt-3 font-bold">{title}</h2><p className="mt-2 text-sm leading-6 text-gray-600">{body}</p></div>)}
     </section>
     <section id="groups">

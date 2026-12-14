@@ -47,7 +47,7 @@ for (const file of files) {
 }
 
 const count = async (sql) => Number((await db.query(sql)).rows[0].n)
-assert.equal(await count(`SELECT count(*) n FROM pg_tables WHERE schemaname = 'public'`), 39, 'public tables')
+assert.equal(await count(`SELECT count(*) n FROM pg_tables WHERE schemaname = 'public'`), 41, 'public tables')
 // 61 = 57 before 20261121100000, which dropped 18 policies on 9 tables and
 // created 22: one SELECT per table (two on job_posts: anon and authenticated)
 // plus INSERT/UPDATE/DELETE for each of the 4 split FOR ALL policies.
@@ -105,7 +105,7 @@ const asUser = async (id) => {
 // Buy Together lists and contact details stay private even for signed-in users.
 for (const identity of [null, otherId]) {
   await asUser(identity)
-  for (const table of ['buy_together_groups', 'buy_together_members']) {
+  for (const table of ['buy_together_groups', 'buy_together_members', 'buy_together_offers', 'buy_together_offer_responses']) {
     await assert.rejects(db.query(`SELECT * FROM public.${table}`), /permission denied/, `private ${table} for ${identity ? 'user' : 'anon'}`)
   }
 }
