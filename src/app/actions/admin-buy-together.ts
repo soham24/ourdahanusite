@@ -7,6 +7,7 @@ import { createAdminClient } from '@/lib/supabase/admin-client'
 import { requireAdmin } from '@/app/actions/admin'
 import { cleaned, validGroupId, type FormState } from '@/lib/buy-together'
 import { buildStandaloneUrl } from '@/lib/standalone-hosts'
+import { siteConfig } from '@/lib/site'
 
 type AdminBuyResult = FormState
 
@@ -32,6 +33,13 @@ export async function changeBuyingGroupStatus(_prior: AdminBuyResult, form: Form
   return { error: '', success: 'Status updated.' }
 }
 
+/**
+ * An administrator explicitly starts a small batch. A per-member database
+ * claim prevents concurrent clicks from sending duplicates; Resend's
+ * idempotency key protects provider retries for 24 hours.
+ *
+ * This is email-submission tracking, NOT proof of inbox delivery.
+ */
 export async function notifyBuyingGroup(_prior: AdminBuyResult, form: FormData): Promise<AdminBuyResult> {
   if (!BUY_TOGETHER_ENABLED) return { error: 'Buy Together is not enabled.' }
   const db = await adminDatabase()
@@ -39,44 +47,92 @@ export async function notifyBuyingGroup(_prior: AdminBuyResult, form: FormData):
   if (!process.env.RESEND_API_KEY) return { error: 'Email provider is not configured.' }
   const groupId = cleaned(form.get('groupId'), 50)
   if (!validGroupId(groupId)) return { error: 'Invalid group.' }
-  const { data: group } = await db.from('buy_together_groups')
+
+  const { data: group, error: groupError } = await db.from('buy_together_groups')
     .select('id,title,target_count,status').eq('id', groupId).maybeSingle()
-  if (!group || !['open', 'negotiating'].includes(group.status)) return { error: 'This group cannot be notified.' }
+  if (groupError || !group || !['open', 'negotiating'].includes(group.status)) {
+    return { error: 'This group cannot be notified.' }
+  }
+
   const { data: members, error: membersError } = await db.from('buy_together_members')
-    .select('user_id,name,email,notified_at').eq('group_id', groupId)
+    .select('user_id,name,email,notified_at,notification_claimed_at').eq('group_id', groupId)
   if (membersError || !members) return { error: 'Could not read group members.' }
-  if (members.length < group.target_count) return { error: 'The target number of buyers has not been reached.' }
-  const pending = members.filter(m => !m.notified_at)
-  if (!pending.length) return { error: '', success: 'All registered buyers have already been notified.' }
+  if (members.length < group.target_count) {
+    return { error: 'The target number of buyers has not been reached.' }
+  }
+
+  const staleBefore = new Date(Date.now() - 15 * 60 * 1000).toISOString()
+  const eligible = members.filter(m =>
+    !m.notified_at && (!m.notification_claimed_at || m.notification_claimed_at < staleBefore)
+  )
+  if (!eligible.length) {
+    return { error: '', success: 'No unsent buyers are available. An existing email batch may still be running.' }
+  }
 
   const { Resend } = await import('resend')
   const resend = new Resend(process.env.RESEND_API_KEY)
   const link = buildStandaloneUrl('buytogether', '/g/' + groupId)
   let sent = 0
-  for (const member of pending) {
+  let failed = 0
+  // Bound server-action duration so a group of 100 does not time out.
+  for (const member of eligible.slice(0, 10)) {
+    const claimAt = new Date().toISOString()
+    const claim = await db.from('buy_together_members')
+      .update({ notification_claimed_at: claimAt })
+      .eq('group_id', groupId)
+      .eq('user_id', member.user_id)
+      .is('notified_at', null)
+      .or(`notification_claimed_at.is.null,notification_claimed_at.lt.${staleBefore}`)
+      .select('user_id').maybeSingle()
+    if (claim.error || !claim.data) {
+      if (claim.error) console.error('[buy-together] claim failed', claim.error.code)
+      continue
+    }
+
+    const releaseClaim = async () => {
+      const released = await db.from('buy_together_members')
+        .update({ notification_claimed_at: null })
+        .eq('group_id', groupId)
+        .eq('user_id', member.user_id)
+        .eq('notification_claimed_at', claimAt)
+      if (released.error) console.error('[buy-together] release failed', released.error.code)
+    }
+
     try {
       const { error: emailError } = await resend.emails.send({
-        from: 'OurDahanu <hello@ourdahanu.in>',
+        from: `${siteConfig.name} <hello@${siteConfig.domain}>`,
         to: member.email,
         subject: 'Your Buy Together group has reached its target!',
-        text: `Hello ${member.name},\n\nYour Buy Together group "${group.title}" has reached ${group.target_count} interested buyers. OurDahanu will coordinate next steps with you. No price or discount has been guaranteed and joining does not oblige you to buy.\n\nView group: ${link}\n\nYour contact details are not shared with other buyers.\nOurDahanu`,
+        text: `Hello ${member.name},\n\nYour Buy Together group "${group.title}" has reached ${group.target_count} interested buyers. OurDahanu will coordinate next steps with you. No price or discount has been guaranteed and joining does not oblige you to buy.\n\nView group: ${link}\n\nYour contact details are not shared with other buyers. You can leave the group through the link above.\nOurDahanu`,
+      }, {
+        idempotencyKey: `buytogether-ready/${groupId}/${member.user_id}`,
       })
       if (emailError) {
-        console.error('[buy-together] email provider rejected delivery', emailError.name)
+        failed++
+        console.error('[buy-together] provider rejected email', emailError.name)
+        await releaseClaim()
         continue
       }
-      const { error: updateError } = await db.from('buy_together_members')
-        .update({ notified_at: new Date().toISOString() })
-        .eq('group_id', groupId).eq('user_id', member.user_id).is('notified_at', null)
-      if (updateError) {
-        console.error('[buy-together] could not record email delivery', updateError.code)
+      const updated = await db.from('buy_together_members')
+        .update({ notified_at: new Date().toISOString(), notification_claimed_at: null })
+        .eq('group_id', groupId)
+        .eq('user_id', member.user_id)
+        .eq('notification_claimed_at', claimAt)
+        .is('notified_at', null)
+        .select('user_id').maybeSingle()
+      if (updated.error || !updated.data) {
+        failed++
+        console.error('[buy-together] could not record email submission', updated.error?.code ?? 'not found')
+        await releaseClaim()
         continue
       }
       sent++
     } catch (error) {
-      console.error('[buy-together] email sending failed', error instanceof Error ? error.name : 'unknown')
+      failed++
+      console.error('[buy-together] email attempt failed', error instanceof Error ? error.name : 'unknown')
+      await releaseClaim()
     }
   }
   revalidatePath('/admin/buy-together')
-  return { error: '', success: `Sent ${sent} of ${pending.length} pending emails. You can retry unsent recipients.` }
+  return { error: '', success: `Submitted ${sent} email(s) to the provider. ${failed} failed. Up to 10 buyers per click; reload and retry outstanding registrations. Inbox delivery is not guaranteed.` }
 }
