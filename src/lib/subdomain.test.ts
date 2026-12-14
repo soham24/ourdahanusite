@@ -11,7 +11,7 @@ test('reads a real business subdomain', () => {
 })
 
 test('never treats a reserved prefix as a business', () => {
-  for (const reserved of ['find', 'appointments', 'www', 'admin', 'shop']) {
+  for (const reserved of ['find', 'appointments', 'buytogether', 'www', 'admin', 'shop']) {
     assert.equal(getBusinessSubdomain(`${reserved}.${ROOT_DOMAIN}`), null, reserved)
     assert.equal(getBusinessSubdomain(`${reserved}.localhost:3000`), null, reserved)
   }

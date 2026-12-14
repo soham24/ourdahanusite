@@ -1,0 +1,29 @@
+import Link from 'next/link'
+import type { Metadata } from 'next'
+import { Plus, ShoppingBasket } from 'lucide-react'
+import { siteConfig } from '@/lib/site'
+
+export const metadata: Metadata = {
+  title: { absolute: 'Buy Together — OurDahanu' },
+  description: 'Join neighbours to negotiate better prices. Private buyers, public group counts. No obligation to purchase.',
+}
+
+export default function BuyTogetherLayout({ children }: { children: React.ReactNode }) {
+  return <div className="od-page min-h-dvh bg-[#faf9f6] text-[var(--od-ink)]">
+    <div className="border-b bg-white">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-4">
+        <Link href="/buy-together" className="flex items-center gap-2 font-bold"><ShoppingBasket className="text-[var(--od-brand)]" size={23} />
+          <span className="text-xl">Buy <span className="text-[var(--od-brand)]">Together</span></span>
+        </Link>
+        <div className="flex items-center gap-4">
+          <Link href="/buy-together/my" className="text-sm font-semibold hover:underline">My groups</Link>
+          <Link href="/buy-together/new" className="od-button-primary flex items-center gap-1 px-3 py-2 text-sm"><Plus size={16} /> Start group</Link>
+        </div>
+      </div>
+    </div>
+    <main className="mx-auto max-w-6xl px-4 py-8">{children}</main>
+    <footer className="mt-12 border-t bg-white px-4 py-6 text-center text-xs text-gray-500">
+      Part of <a href={`https://${siteConfig.domain}`} className="font-semibold underline">{siteConfig.name}</a>. Joining is free and does not commit you to buy. Your contact details are private.
+    </footer>
+  </div>
+}
