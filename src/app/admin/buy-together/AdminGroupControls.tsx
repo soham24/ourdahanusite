@@ -1,0 +1,33 @@
+'use client'
+
+import { useActionState } from 'react'
+import { changeBuyingGroupStatus, notifyBuyingGroup, type AdminBuyResult } from '@/app/actions/admin-buy-together'
+
+function StatusControl({ groupId, status }: { groupId: string; status: string }) {
+  const [state, action, pending] = useActionState<AdminBuyResult, FormData>(changeBuyingGroupStatus, { error: '' })
+  return <form action={action} className="flex flex-wrap items-center gap-2">
+    <input type="hidden" name="groupId" value={groupId} />
+    <select name="status" defaultValue={status} className="rounded-lg border px-2 py-2 text-sm">
+      {status === 'pending' && <option value="pending" disabled>Pending review</option>}
+      <option value="open">Open (approved)</option><option value="negotiating">Negotiating</option><option value="closed">Closed / rejected</option>
+    </select>
+    <button disabled={pending} className="rounded-lg bg-gray-900 px-3 py-2 text-xs font-bold text-white disabled:opacity-50">Save</button>
+    {(state.error || state.success) && <span role="status" className="text-xs">{state.error || state.success}</span>}
+  </form>
+}
+
+function NotifyControl({ groupId, count, target, unnotified }: { groupId: string; count: number; target: number; unnotified: number }) {
+  const [state, action, pending] = useActionState<AdminBuyResult, FormData>(notifyBuyingGroup, { error: '' })
+  return <form action={action} className="flex flex-wrap items-center gap-2">
+    <input type="hidden" name="groupId" value={groupId} />
+    <button disabled={pending || count < target || unnotified === 0} className="rounded-lg bg-amber-600 px-3 py-2 text-xs font-bold text-white disabled:opacity-50">
+      {pending ? 'Sending…' : `Notify buyers (${unnotified} pending)`}
+    </button>
+    {(state.error || state.success) && <span role="status" className="text-xs">{state.error || state.success}</span>}
+  </form>
+}
+
+export default function AdminGroupControls(props: { groupId: string; status: string; count: number; target: number; unnotified: number }) {
+  return <div className="mt-4 flex flex-wrap gap-3"><StatusControl groupId={props.groupId} status={props.status} />
+    {['open', 'negotiating'].includes(props.status) && <NotifyControl {...props} />}</div>
+}
