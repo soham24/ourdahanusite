@@ -31,11 +31,18 @@ export async function getBuyTogetherGroups(): Promise<PublicBuyGroup[]> {
 export async function getBuyTogetherGroup(id: string): Promise<(BuyGroup & { memberCount: number }) | null> {
   const db = createAdminClient()
   if (!db) return null
-  const { data, error } = await db.from('buy_together_groups').select(GROUP_COLUMNS).eq('id', id).maybeSingle()
-  if (error || !data) return null
-  const { count, error: countError } = await db.from('buy_together_members')
-    .select('user_id', { count: 'exact', head: true }).eq('group_id', id)
-  if (countError) return null
+  // These queries are independent. Avoid two sequential network roundtrips
+  // when opening a group; no member identity leaves the server.
+  const [group, members] = await Promise.all([
+    db.from('buy_together_groups').select(GROUP_COLUMNS).eq('id', id).maybeSingle(),
+    db.from('buy_together_members').select('user_id', { count: 'exact', head: true }).eq('group_id', id),
+  ])
+  const { data, error } = group
+  const { count, error: countError } = members
+  if (error || !data || countError) {
+    if (error || countError) console.error('[buy-together] group load failed:', (error || countError)?.code)
+    return null
+  }
   return { ...(data as BuyGroup), memberCount: count ?? 0 }
 }
 

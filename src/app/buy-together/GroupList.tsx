@@ -1,9 +1,29 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import Link from 'next/link'
-import { Search, ShoppingBasket } from 'lucide-react'
+import Link, { useLinkStatus } from 'next/link'
+import { LoaderCircle, Search, ShoppingBasket } from 'lucide-react'
 import { BUY_CATEGORIES, CATEGORY_LABELS, type BuyCategory, type PublicBuyGroup } from '@/lib/buy-together'
+
+
+/**
+ * Next.js leaves the old page visible while the destination Server Component
+ * loads. Show immediate feedback inside the clicked card even before the
+ * destination's loading.tsx can render (especially on slow mobile networks).
+ */
+function GroupNavigationStatus({ negotiating }: { negotiating: boolean }) {
+  const { pending } = useLinkStatus()
+  return <>
+    <span className="mt-4 flex items-center gap-1.5 text-sm font-semibold text-[var(--od-brand)]" aria-live="polite">
+      {pending ? <><LoaderCircle size={16} className="animate-spin" aria-hidden /> Opening group…</> :
+        negotiating ? 'Group negotiating · View →' : 'View & join →'}
+    </span>
+    {pending && <span className="absolute inset-0 z-10 flex items-center justify-center gap-2 rounded-2xl bg-white/95 px-4 text-center text-sm font-bold text-[var(--od-ink)] shadow-md" role="status" aria-label="Opening buying group">
+      <LoaderCircle className="animate-spin text-[var(--od-brand)]" size={22} aria-hidden />
+      Opening buying group…
+    </span>}
+  </>
+}
 
 export default function GroupList({ groups }: { groups: PublicBuyGroup[] }) {
   const [query, setQuery] = useState('')
@@ -36,14 +56,14 @@ export default function GroupList({ groups }: { groups: PublicBuyGroup[] }) {
       <Link className="od-button-primary mt-5 inline-block px-5 py-3 text-sm" href="/buy-together/new">Start a group</Link>
     </div> :
     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-      {visible.map(group => <Link key={group.id} href={`/buy-together/g/${group.id}`} className="group flex flex-col rounded-2xl border border-stone-200 bg-white p-5 transition hover:border-orange-300 hover:shadow-md">
+      {visible.map(group => <Link key={group.id} href={`/buy-together/g/${group.id}`} className="group relative flex flex-col rounded-2xl border border-stone-200 bg-white p-5 transition hover:border-orange-300 hover:shadow-md focus-visible:outline-2 focus-visible:outline-orange-600">
         <span className="text-xs font-bold uppercase tracking-wider text-[var(--od-brand)]">{CATEGORY_LABELS[group.category]}</span>
         <h3 className="mt-3 line-clamp-2 text-lg font-bold group-hover:text-[var(--od-brand)]">{group.title}</h3>
         <p className="mt-1 text-xs text-gray-500">{group.area} {group.brand && `· ${group.brand}`} {group.model && `· ${group.model}`}</p>
         <div className="mt-auto pt-6">
           <div className="flex justify-between text-sm"><strong>{group.memberCount} interested</strong><span className="text-gray-500">Target {group.target_count}</span></div>
           <div className="mt-2 h-2 overflow-hidden rounded-full bg-stone-100"><div className="h-full rounded-full bg-orange-500" style={{ width: `${Math.min(100, group.memberCount / group.target_count * 100)}%` }} /></div>
-          <span className="mt-4 block text-sm font-semibold text-[var(--od-brand)]">{group.status === 'negotiating' ? 'Group negotiating · View' : 'View & join'} →</span>
+          <GroupNavigationStatus negotiating={group.status === 'negotiating'} />
         </div>
       </Link>)}
     </div>}

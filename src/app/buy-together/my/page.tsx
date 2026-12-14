@@ -1,3 +1,4 @@
+import { connection } from 'next/server'
 import { BUY_TOGETHER_ENABLED } from '@/lib/buy-together-flags'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
@@ -8,6 +9,7 @@ import { buildStandaloneLoginHref, getStandaloneSubdomain } from '@/lib/standalo
 
 export default async function MyBuyingGroups() {
   if (!BUY_TOGETHER_ENABLED) notFound()
+  await connection()
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   const h = await headers()
