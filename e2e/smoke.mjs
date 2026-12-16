@@ -74,6 +74,12 @@ if (BUY_TOGETHER) {
   const buyHost = BASE.replace('://localhost', '://buytogether.localhost')
   await visit(`${buyHost}/`, 'Buy Together standalone subdomain')
   check(await page.locator('text=More buyers.').first().isVisible(), 'Buy Together standalone routing')
+  const ogImage = await page.locator('meta[property="og:image"]').first().getAttribute('content')
+  const twitterImage = await page.locator('meta[name="twitter:image"]').first().getAttribute('content')
+  check(Boolean(ogImage?.endsWith('/api/buy-together/social-image/v1')), 'Buy Together has a dedicated Open Graph image')
+  check(twitterImage === ogImage, 'Buy Together uses the same branded Twitter image')
+  const card = await page.request.get(`${BASE}/api/buy-together/social-image/v1`)
+  check(card.ok() && card.headers()['content-type']?.includes('image/png'), 'Buy Together social image is publicly served as PNG')
   await visit(`${BASE}/buy-together/new`, 'Buy Together login gate')
   check(await page.locator('text=Sign in to start a group').first().isVisible(), 'Buy Together requires authentication')
 }
