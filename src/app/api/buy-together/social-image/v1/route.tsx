@@ -1,7 +1,5 @@
 import { ImageResponse } from 'next/og'
 
-export const runtime = 'nodejs'
-
 // Public, session-independent PNG for WhatsApp and other social crawlers.
 // The basket is the same Lucide ShoppingBasket mark used in the product header.
 export async function GET() {
