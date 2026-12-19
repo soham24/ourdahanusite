@@ -2,6 +2,7 @@
  * Monthly cron job — each owner's summary of the month that just ended.
  *
  * Vercel runs this at 03:30 UTC (09:00 IST) on the 1st, per vercel.json.
+ * Requires the admin-managed monthly_summary_enabled flag to be true.
  * Secured with CRON_SECRET. One `listing.monthly_summary` per live listing:
  * views, calls, WhatsApp taps and new reviews, and what is left to set up.
  *
@@ -17,6 +18,7 @@ import { getIndiaToday } from '@/lib/india-time'
 import { listingCompleteness } from '@/lib/listing-completeness'
 import type { ListingEventRow } from '@/lib/listing-stats'
 import { monthTotals, summaryMonth } from '@/lib/monthly-summary'
+import { getMonthlySummarySetting } from '@/lib/monthly-summary-settings'
 import { sendNotification } from '@/lib/notifications'
 import { createAdminClient } from '@/lib/supabase/admin-client'
 import { bearerToken, isConfigured, secretMatches } from '@/lib/http/shared-secret'
@@ -59,6 +61,19 @@ export async function GET(request: Request) {
 
   const month = summaryMonth(getIndiaToday())
   const dryRun = new URL(request.url).searchParams.get('dry') === '1'
+
+  // A preview is read-only and remains available even while delivery is off.
+  if (!dryRun) {
+    const setting = await getMonthlySummarySetting(db)
+    if (setting === 'unavailable') {
+      return NextResponse.json({ error: 'Monthly summary setting unavailable' }, { status: 500 })
+    }
+    if (setting === 'disabled') {
+      console.log('[cron/monthly-summary]', month.key, 'disabled by admin setting')
+      return NextResponse.json({ ok: true, month: month.key, due: 0, sent: 0, reason: 'disabled' })
+    }
+  }
+
   const preview: { listing: string; views: number; taps: number; newReviews: number; todo: number }[] = []
 
   const { data: listingData, error: listingError } = await db
@@ -127,6 +142,17 @@ export async function GET(request: Request) {
     if (dryRun) {
       preview.push({ listing: listing.name, views: t.views, taps: t.phone + t.whatsapp, newReviews, todo: todo.length })
       continue
+    }
+
+    // Respect an admin switching the job off even while the batch is running.
+    // Check before claiming so unprocessed listings are left untouched.
+    const currentSetting = await getMonthlySummarySetting(db)
+    if (currentSetting === 'unavailable') {
+      return NextResponse.json({ error: 'Monthly summary setting unavailable', month: month.key, ...stats }, { status: 500 })
+    }
+    if (currentSetting === 'disabled') {
+      console.log('[cron/monthly-summary]', month.key, 'stopped by admin setting', stats)
+      return NextResponse.json({ ok: true, month: month.key, ...stats, reason: 'disabled' })
     }
 
     // Claim first. The filter makes it a compare-and-set: a concurrent run
