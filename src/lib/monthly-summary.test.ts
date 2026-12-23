@@ -1,7 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { createClient } from '@supabase/supabase-js'
 
 import { monthTotals, summaryMonth } from './monthly-summary'
+import { getMonthlySummarySetting, MONTHLY_SUMMARY_SETTING_KEY } from './monthly-summary-settings'
 import type { ListingEventRow } from './listing-stats'
 
 test('on the 1st it reports the month that just ended, against the one before', () => {
@@ -46,4 +48,34 @@ test('counts the reported month, takes only views from the month before, ignores
   assert.deepEqual({ ...monthTotals(rows, month) }, {
     a: { views: 2, phone: 1, whatsapp: 1, priorViews: 1 },
   })
+})
+
+function settingsClient(body: unknown, status = 200) {
+  return createClient('https://example.supabase.co', 'test-key', {
+    auth: { autoRefreshToken: false, persistSession: false },
+    global: {
+      fetch: async (input) => {
+        const url = new URL(String(input))
+        assert.equal(url.pathname, '/rest/v1/site_settings')
+        assert.equal(url.searchParams.get('key'), `eq.${MONTHLY_SUMMARY_SETTING_KEY}`)
+        assert.equal(url.searchParams.get('select'), 'value')
+        return Response.json(body, { status })
+      },
+    },
+  })
+}
+
+test('monthly summaries are disabled by default and require an explicit true value', async () => {
+  for (const rows of [[], [{ value: null }], [{ value: 'false' }], [{ value: 'TRUE' }], [{ value: 'yes' }]]) {
+    assert.equal(await getMonthlySummarySetting(settingsClient(rows)), 'disabled')
+  }
+  assert.equal(await getMonthlySummarySetting(settingsClient([{ value: 'true' }])), 'enabled')
+})
+
+test('monthly summary setting fails closed if the database is unavailable', async () => {
+  assert.equal(await getMonthlySummarySetting(null), 'unavailable')
+  assert.equal(
+    await getMonthlySummarySetting(settingsClient({ message: 'database unavailable' }, 400)),
+    'unavailable',
+  )
 })
