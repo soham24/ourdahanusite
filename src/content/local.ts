@@ -1,6 +1,6 @@
 /**
  * Facts about one town that the pages display: who to call in an
- * emergency, where the flood zones are, how to reach the people running the
+ * emergency, where to find official safety guidance, how to reach the people running the
  * site.
  *
  * site-config.ts holds names; this holds facts, which no config can
@@ -14,37 +14,49 @@
  * data only.
  */
 
+const emergencySources = {
+  unified: { label: 'Maharashtra SDMA', url: 'https://sdma.maharashtra.gov.in/en/faqs/' },
+  national: { label: 'Government of India helplines', url: 'https://www.india.gov.in/directory/helpline' },
+  district: { label: 'Palghar District helplines', url: 'https://palghar.gov.in/en/helpline/' },
+  disaster: { label: 'Palghar District disaster management', url: 'https://palghar.gov.in/en/disaster-management/' },
+  police: { label: 'Palghar Police station directory', url: 'https://palgharpolice.gov.in/en/about/jurisdiction-map' },
+  power: { label: 'MSEDCL customer care', url: 'https://www.mahadiscom.in/centralized-customer-care/' },
+} as const
+
 export const emergency = {
-  /** Country-wide helplines, shown as one-tap call buttons. India's numbers. */
+  // This date records a review of published sources, not a test call or a
+  // guarantee of real-time availability. Update it when checking the sources.
+  sourcesCheckedOn: '2026-12-23',
+
+  /** One-tap emergency and district helplines. */
   national: [
-    { name: 'Police Control Room', number: '100', icon: '👮' },
-    { name: 'Fire Brigade', number: '101', icon: '🚒' },
-    { name: 'Ambulance', number: '108', icon: '🚑' },
-    { name: 'Disaster Management', number: '1077', icon: '🆘' },
-    { name: 'Women Helpline', number: '1091', icon: '👩' },
-    { name: 'Child Helpline', number: '1098', icon: '👶' },
+    { name: 'Police, fire and medical emergencies', number: '112', icon: '🆘', source: emergencySources.unified },
+    { name: 'Ambulance', number: '108', icon: '🚑', source: emergencySources.district },
+    { name: 'Fire Brigade', number: '101', icon: '🚒', source: emergencySources.national },
+    { name: 'Rescue & Relief (Palghar)', number: '1077', icon: '🌧️', source: emergencySources.disaster },
+    { name: 'Women Helpline', number: '1091', icon: '👩', source: emergencySources.district },
+    { name: 'Child Helpline', number: '1098', icon: '👶', source: emergencySources.district },
   ],
 
-  /** The town's own police station, hospital, fire station and utilities. */
+  /** Official local/district directory contacts; not substitutes for 112. */
   local: [
-    { name: 'Dahanu Police Station', number: '02528-222033', address: 'Main Road, Dahanu' },
-    { name: 'Dahanu Sub-District Hospital', number: '02528-222037', address: 'Hospital Road, Dahanu' },
-    { name: 'Dahanu Fire Station', number: '02528-222101', address: 'Station Road, Dahanu' },
-    { name: 'Palghar Collector Office', number: '02525-252552', address: 'Palghar' },
-    { name: 'MSEB Dahanu (Power Outage)', number: '02528-222200', address: 'MSEB Office, Dahanu Road' },
+    { name: 'Dahanu Police Station', number: '8669604052', address: 'Dahanu', source: emergencySources.police },
+    { name: 'Gholwad Police Station', number: '8669604054', address: 'Dahanu division', source: emergencySources.police },
+    { name: 'Palghar District Disaster Control Room', number: '02525-297474', address: 'Palghar district', source: emergencySources.disaster },
+    { name: 'MSEDCL (Power Outage)', number: '1912', address: '24-hour electricity customer care', source: emergencySources.power },
   ],
 
-  /** Flood evacuation: the area covered, where the shelters are, and the risk zones. */
-  evacuation: {
-    area: 'Dahanu Taluka',
-    summary:
-      'During floods, coastal and low-lying areas near the creek are at highest risk. Community shelters are located at Dahanu Municipal School, Vavsed Community Hall, and Gholvad Gram Panchayat building.',
-    zones: [
-      { zone: 'Zone A — High Risk', desc: 'Creek-side areas, Kosbad Hill foothills', risk: 'high' },
-      { zone: 'Zone B — Moderate Risk', desc: 'Low-lying agricultural land, coastal belt', risk: 'moderate' },
-      { zone: 'Zone C — Safe', desc: 'Elevated areas, main town, railway station', risk: 'safe' },
-    ],
-  },
+  /** Live alerts are published by authorities, not inferred by OurDahanu. */
+  officialAlerts: [
+    { label: 'NDMA SACHET — official disaster alerts', url: 'https://sachet.ndma.gov.in/' },
+    emergencySources.disaster,
+  ],
+  preparedness: [
+    { label: 'Maharashtra SDMA — disaster safety guidance', url: 'https://sdma.maharashtra.gov.in/en/dos-and-donts/' },
+    { label: 'NDMA SACHET — hazard preparedness', url: 'https://sachet.ndma.gov.in/DosDont' },
+    emergencySources.disaster,
+  ],
+  firstAid: { label: 'Indian Red Cross Society — first-aid training and guidance', url: 'https://www.indianredcross.org/ircs/program/firstaid/' },
 } as const
 
 /** How to reach the people running the site, shown on the contact page. */

@@ -28,6 +28,13 @@ export default async function AdminBuyTogetherPage() {
     .select('group_id,user_id,name,phone,email,locality,joined_at,notified_at').in('group_id', ids) : { data: [], error: null }
   if (membersResult.error) return <p>Cannot load the private buyer list.</p>
   const members = (membersResult.data ?? []) as Member[]
+  // Keep the admin dashboard useful on a preview before the additive migration
+  // is deployed. In that case, no notification control can send anything.
+  const preferences = ids.length ? await db.from('buy_together_members')
+    .select('group_id,user_id').in('group_id', ids).eq('milestone_email_opt_in', true) : { data: [], error: null }
+  const optedIn = new Set((preferences.data ?? []).map(member => `${member.group_id}/${member.user_id}`))
+  const preferencesAvailable = !preferences.error
+
   const dealerOffers = await getAdminOffers(ids)
   const byGroup = new Map<string, Member[]>()
   for (const m of members) byGroup.set(m.group_id, [...(byGroup.get(m.group_id) ?? []), m])
@@ -45,11 +52,11 @@ export default async function AdminBuyTogetherPage() {
             <h2 className="mt-1 text-lg font-bold">{g.title}</h2><p className="text-sm text-gray-500">{g.area} · {list.length} / {g.target_count} interested</p>{(g.brand || g.model) && <p className="mt-1 text-sm font-medium text-gray-700">{[g.brand, g.model].filter(Boolean).join(' · ')}</p>}{g.details && <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-gray-600">{g.details}</p>}</div>
           <Link href={`/buy-together/g/${g.id}`} className="text-xs font-bold text-blue-700">View group →</Link>
         </div>
-        <AdminGroupControls groupId={g.id} status={g.status} count={list.length} target={g.target_count} unnotified={list.filter(m => !m.notified_at).length} />
+        <AdminGroupControls groupId={g.id} status={g.status} count={list.length} target={g.target_count} unnotified={list.filter(m => !m.notified_at && optedIn.has(`${m.group_id}/${m.user_id}`)).length} preferencesAvailable={preferencesAvailable} />
         <DealerOffersPanel offers={dealerOffers.filter(offer => offer.group_id === g.id)} />
         <details className="mt-4 rounded-lg bg-stone-50 p-3">
           <summary className="cursor-pointer text-sm font-bold">Private buyer list ({list.length}) · admin only</summary>
-          <div className="mt-3 overflow-x-auto"><table className="w-full min-w-[600px] text-left text-xs"><thead><tr className="border-b"><th className="p-2">Name</th><th className="p-2">Phone</th><th className="p-2">Email</th><th className="p-2">Locality</th><th className="p-2">Email submitted</th></tr></thead><tbody>{list.map(m => <tr key={m.user_id} className="border-b"><td className="p-2">{m.name}</td><td className="p-2">{m.phone}</td><td className="p-2">{m.email}</td><td className="p-2">{m.locality || '—'}</td><td className="p-2">{m.notified_at ? 'Yes' : 'No'}</td></tr>)}</tbody></table></div>
+          <div className="mt-3 overflow-x-auto"><table className="w-full min-w-[600px] text-left text-xs"><thead><tr className="border-b"><th className="p-2">Name</th><th className="p-2">Phone</th><th className="p-2">Email</th><th className="p-2">Locality</th><th className="p-2">Target email preference</th><th className="p-2">Email submitted</th></tr></thead><tbody>{list.map(m => <tr key={m.user_id} className="border-b"><td className="p-2">{m.name}</td><td className="p-2">{m.phone}</td><td className="p-2">{m.email}</td><td className="p-2">{m.locality || '—'}</td><td className="p-2">{preferencesAvailable ? (optedIn.has(`${m.group_id}/${m.user_id}`) ? 'Opted in' : 'Off') : 'Unavailable'}</td><td className="p-2">{m.notified_at ? 'Yes' : 'No'}</td></tr>)}</tbody></table></div>
         </details>
       </section>
     })}

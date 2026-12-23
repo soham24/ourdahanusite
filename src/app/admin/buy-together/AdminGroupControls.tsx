@@ -22,13 +22,13 @@ function NotifyControl({ groupId, count, target, unnotified }: { groupId: string
   return <form action={action} className="flex flex-wrap items-center gap-2">
     <input type="hidden" name="groupId" value={groupId} />
     <button disabled={pending || count < target || unnotified === 0} className="rounded-lg bg-amber-600 px-3 py-2 text-xs font-bold text-white disabled:opacity-50">
-      {pending ? 'Sending…' : `Notify buyers (${unnotified} pending)`}
+      {pending ? 'Sending…' : `Notify opted-in buyers (${unnotified} pending)`}
     </button>
     {(state.error || state.success) && <span role="status" className="text-xs">{state.error || state.success}</span>}
   </form>
 }
 
-export default function AdminGroupControls(props: { groupId: string; status: string; count: number; target: number; unnotified: number }) {
+export default function AdminGroupControls(props: { groupId: string; status: string; count: number; target: number; unnotified: number; preferencesAvailable: boolean }) {
   return <div className="mt-4 flex flex-wrap gap-3"><StatusControl groupId={props.groupId} status={props.status} />
-    {['open', 'negotiating'].includes(props.status) && <NotifyControl {...props} />}</div>
+    {['open', 'negotiating'].includes(props.status) && (props.preferencesAvailable ? <NotifyControl {...props} /> : <p className="text-xs text-gray-600">Target emails unavailable until preference setup is complete. No emails can be sent.</p>)}</div>
 }

@@ -11,6 +11,7 @@ import {
   moveId,
   noOnlinePriceHint,
 } from '@/lib/catalog/manager'
+import { catalogQualityIssues } from '@/lib/catalog/quality'
 import type { OwnerCatalogItem } from '@/lib/catalog/types'
 import type { ShopMode } from '@/lib/selling/shop-mode'
 import { getServiceImageAspectOption } from '@/lib/service-image'
@@ -159,6 +160,7 @@ export function ProductsManager({
             const aspect = getServiceImageAspectOption(item.image_aspect, 'square')
             const imageUrl = item.image_url || item.image_thumb_url
             const stock = managerStockLine(item)
+            const issues = catalogQualityIssues(item)
             return (
               <li key={item.id} className="od-card p-3.5">
                 <div className={`flex gap-3 ${item.is_active ? '' : 'opacity-60'}`}>
@@ -190,6 +192,14 @@ export function ProductsManager({
                     </div>
                     <p className="mt-1 text-sm font-semibold text-[var(--od-ink-2)]">{managerPriceLine(item)}</p>
                     {stock && <p className="od-muted text-xs">{stock}</p>}
+                    {issues.length > 0 && (
+                      <div className="mt-2 text-xs text-amber-800">
+                        <p className="font-semibold">Needs attention</p>
+                        <ul className="ml-4 list-disc">
+                          {issues.map((issue) => <li key={issue}>{issue}</li>)}
+                        </ul>
+                      </div>
+                    )}
                   </div>
                 </div>
 

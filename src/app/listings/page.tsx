@@ -1,9 +1,9 @@
 import type { Metadata } from 'next'
-import { permanentRedirect } from 'next/navigation'
+import { permanentRedirect, redirect } from 'next/navigation'
 
 import ListingsDirectoryContent from './ListingsDirectoryContent'
 import { getListingsDirectoryData } from './directory-data'
-import { getCategoryPath } from '@/lib/listing-category'
+import { findCategoryGroupBySlug, getCategoryPath, getCategoryGroupPath } from '@/lib/listing-category'
 import { buildAbsoluteUrl } from '@/lib/site'
 import { siteConfig } from '@/lib/site'
 
@@ -40,27 +40,31 @@ export const metadata: Metadata = {
 export const unstable_instant = false
 
 interface ListingsPageProps {
-  searchParams: Promise<{ category?: string; q?: string }>
+  searchParams: Promise<{ category?: string | string[]; q?: string; group?: string | string[] }>
 }
 
 export default async function ListingsPage({ searchParams }: ListingsPageProps) {
-  const { category: rawCategory } = await searchParams
+  const { category: rawCategory, group } = await searchParams
 
-  if (rawCategory && rawCategory !== 'All') {
+  if (typeof rawCategory === 'string' && rawCategory && rawCategory !== 'All') {
     permanentRedirect(getCategoryPath(rawCategory))
   }
 
-  const directory = await getListingsDirectoryData(null)
+  const activeGroup = typeof group === 'string' ? findCategoryGroupBySlug(group) : null
+  if (group && !activeGroup) redirect('/listings')
+
+  const directory = await getListingsDirectoryData(null, activeGroup && typeof group === 'string' ? group : null)
 
   return (
     <ListingsDirectoryContent
       activeCategory={null}
+      activeGroup={activeGroup?.label ?? null}
       listings={directory.listings}
       sortedCategories={directory.sortedCategories}
       categoryCounts={directory.categoryCounts}
       currentPrice={directory.currentPrice}
       basePrice={directory.basePrice}
-      canonicalUrl={buildAbsoluteUrl('/listings')}
+      canonicalUrl={buildAbsoluteUrl(activeGroup ? getCategoryGroupPath(activeGroup.label) : '/listings')}
     />
   )
 }

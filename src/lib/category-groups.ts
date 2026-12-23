@@ -2,6 +2,7 @@ import {
   LISTING_CATEGORY_GROUPS,
   compareStableText,
   getCategoryPath,
+  getCategoryGroupPath,
   toCategorySlug,
 } from '@/lib/listing-category'
 
@@ -34,6 +35,7 @@ export interface CategoryGroupSummary {
   mr: string
   icon: string
   slug: string
+  href: string
   count: number
   /** Up to three, best-rated first. May be empty. */
   thumbs: CategoryGroupThumb[]
@@ -97,6 +99,7 @@ export function buildCategoryGroups(
       mr: group.mr,
       icon: group.icon,
       slug: toCategorySlug(group.label),
+      href: getCategoryGroupPath(group.label),
       count,
       thumbs,
       members,

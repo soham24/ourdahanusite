@@ -1,6 +1,7 @@
 import { normalizeServiceImageAspect, type ServiceImageAspect } from '../service-image'
 import { MAX_OPTIONS, MAX_PRICE_PAISE, MIN_ONLINE_PRICE_PAISE } from './catalog'
 import type { CatalogItemType } from './types'
+import { hasMeaningfulCatalogName, isCatalogImageUrl } from './quality'
 
 export const NAME_MAX = 80
 export const DESCRIPTION_MAX = 1500
@@ -48,6 +49,8 @@ export type OptionFieldErrors = Partial<Record<'label' | 'price' | 'stock', stri
 
 export interface CatalogItemErrors {
   name?: string
+  imageUrl?: string
+  priceNote?: string
   price?: string
   stock?: string
   options?: string
@@ -101,8 +104,10 @@ export function validateCatalogItem(input: CatalogItemInput): CatalogItemValidat
 
   const name = inlineText(input.name, NAME_MAX)
   if (!name) errors.name = 'Enter a name.'
+  else if (!hasMeaningfulCatalogName(name)) errors.name = 'Enter the actual product or service name, not just a price.'
 
   const imageUrl = input.imageUrl.trim()
+  if (imageUrl && !isCatalogImageUrl(imageUrl)) errors.imageUrl = 'Choose a valid photo or remove the old photo.'
   let price_paise: number | null = null
   let quantity_in_stock: number | null = null
   let price_note: string | null = null
@@ -112,6 +117,14 @@ export function validateCatalogItem(input: CatalogItemInput): CatalogItemValidat
     const price = parsePrice(input.price)
     if ('error' in price) errors.price = price.error
     else price_paise = price.paise
+    // The existing price_note column can store a canonical, display-only MRP
+    // without changing the actual amount charged or requiring a migration.
+    if (input.priceNote.trim()) {
+      const mrp = parsePrice(input.priceNote)
+      if ('error' in mrp) errors.priceNote = 'Enter a valid MRP in rupees.'
+      else if (price_paise !== null && mrp.paise < price_paise) errors.priceNote = 'MRP cannot be below the selling price.'
+      else price_note = `MRP ₹${mrp.paise / 100}`
+    }
     const stock = parseStock(input.stock)
     if ('error' in stock) errors.stock = stock.error
     else quantity_in_stock = stock.stock
@@ -157,7 +170,7 @@ export function validateCatalogItem(input: CatalogItemInput): CatalogItemValidat
       type: input.type === 'service' ? 'service' : 'product',
       name,
       description: multilineText(input.description, DESCRIPTION_MAX),
-      image_url: /^https?:\/\//i.test(imageUrl) ? imageUrl : null,
+      image_url: imageUrl || null,
       image_aspect: normalizeServiceImageAspect(input.imageAspect, 'square'),
       price_paise,
       quantity_in_stock,

@@ -7,6 +7,7 @@ import { ArrowLeft, Package, Wrench } from 'lucide-react'
 import { CatalogActionButton } from '@/components/catalog/CatalogItemCard'
 import {
   catalogItemAction,
+  catalogMrp,
   catalogPriceLine,
   catalogWhatsAppHref,
   formatPaise,
@@ -80,6 +81,7 @@ async function ProductContent({ params }: { params: Promise<{ productId: string 
   const itemUrl = `${businessUrl}/p/${product.id}`
   const whatsappNum = listing.whatsapp || listing.phone
   const priceLine = catalogPriceLine(product)
+  const mrp = catalogMrp(product)
   // This page is cached for everyone, so it never knows the viewer: only a
   // live shop shows Buy here. Owners practise on test keys from the business page.
   const action = catalogItemAction(product, shopMode, { isOwner: false, isAdmin: false }, Boolean(whatsappNum))
@@ -131,6 +133,8 @@ async function ProductContent({ params }: { params: Promise<{ productId: string 
             )}
 
             <p className="font-display text-[28px] leading-none text-[var(--od-brand-strong)]">{priceLine}</p>
+
+            {mrp !== null && mrp > (product.price_paise ?? 0) && <p className="text-sm text-[var(--od-muted)]">MRP <s>{formatPaise(mrp)}</s></p>}
 
             {product.options.length > 0 && (
               <ul className="divide-y divide-[var(--od-border)] rounded-xl border border-[var(--od-border)]">

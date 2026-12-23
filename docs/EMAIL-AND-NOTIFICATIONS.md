@@ -24,6 +24,18 @@ on:
 | Telegram | Your own Telegram bot | Bot token + webhook | People who linked Telegram on `/account/notifications` |
 | WhatsApp | Meta WhatsApp Cloud API | Meta app + an approved template | The phone number on their profile |
 
+### Monthly business summaries
+
+Admins can enable or disable **Monthly business summaries** from the admin overview
+(`/admin`). The setting is global and defaults to off. When enabled, the existing
+monthly cron runs at 09:00 IST on the 1st, summarizing the previous month. Owners'
+individual notification preferences still apply. Turning the flag off skips monthly
+summaries across all channels without marking unprocessed listings as sent. A delivery
+that was already in flight may finish. Missing or invalid
+settings are treated as off, and database read failures stop the job. Other
+notifications and newsletters are unchanged. Turning it on does not send a report
+immediately; the next scheduled run uses the existing monthly reporting logic.
+
 ### Who chooses the channels
 
 Each person, on **`/account/notifications`**. They can turn each channel on or
@@ -40,6 +52,7 @@ off and mute individual kinds of message. Until they change anything:
 |---|---|
 | A listing is approved, rejected, or about to expire | The business owner |
 | A new review | The business owner |
+| Monthly listing summary (1st of each month, 09:00 IST, when enabled) | The business owner |
 | The owner replies to a review | The reviewer, and admins |
 | An order is placed | The buyer, the business owner, and admins |
 | An order is fulfilled or cancelled | The buyer |

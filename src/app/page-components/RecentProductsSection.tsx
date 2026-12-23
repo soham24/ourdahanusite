@@ -19,6 +19,7 @@ export default function RecentProductsSection({ products }: RecentProductsSectio
           label="Fresh in the shops"
           title="Just updated"
           sub="The latest products and services from local businesses"
+          viewAllHref="/shop"
         />
 
         <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:mx-0 lg:grid lg:grid-cols-5 lg:overflow-visible lg:px-0 lg:pb-0">

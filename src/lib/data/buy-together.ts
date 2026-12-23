@@ -1,5 +1,7 @@
 import 'server-only'
 
+import { cache } from 'react'
+
 import { createAdminClient } from '@/lib/supabase/admin-client'
 import type { BuyGroup, PublicBuyGroup } from '@/lib/buy-together'
 
@@ -28,7 +30,9 @@ export async function getBuyTogetherGroups(): Promise<PublicBuyGroup[]> {
   return groups.map((group) => ({ ...group, memberCount: counts.get(group.id) ?? 0 }))
 }
 
-export async function getBuyTogetherGroup(id: string): Promise<(BuyGroup & { memberCount: number }) | null> {
+// Request-local memoization allows metadata and page rendering to share
+// the same aggregate lookup without caching any group globally.
+export const getBuyTogetherGroup = cache(async function (id: string): Promise<(BuyGroup & { memberCount: number }) | null> {
   const db = createAdminClient()
   if (!db) return null
   // These queries are independent. Avoid two sequential network roundtrips
@@ -44,7 +48,7 @@ export async function getBuyTogetherGroup(id: string): Promise<(BuyGroup & { mem
     return null
   }
   return { ...(data as BuyGroup), memberCount: count ?? 0 }
-}
+})
 
 export async function isBuyTogetherMember(groupId: string, userId: string): Promise<boolean> {
   const db = createAdminClient()
@@ -52,4 +56,15 @@ export async function isBuyTogetherMember(groupId: string, userId: string): Prom
   const { data } = await db.from('buy_together_members').select('user_id')
     .eq('group_id', groupId).eq('user_id', userId).maybeSingle()
   return Boolean(data)
+}
+
+// Separate optional preference so a deployment prior to the additive
+// migration can still display, join and leave groups as before.
+export async function getBuyTogetherMilestonePreference(groupId: string, userId: string) {
+  const db = createAdminClient()
+  if (!db) return null
+  const { data, error } = await db.from('buy_together_members')
+    .select('milestone_email_opt_in,notified_at').eq('group_id', groupId).eq('user_id', userId).maybeSingle()
+  if (error || !data) return null
+  return { enabled: data.milestone_email_opt_in === true, alreadySent: Boolean(data.notified_at) }
 }

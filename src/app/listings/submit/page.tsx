@@ -1,15 +1,17 @@
 import type { Metadata } from 'next'
 import { createClient } from '@/lib/supabase/server'
 import { getAuthIdentity } from '@/lib/supabase/auth-claims'
-import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { CheckCircle, Star, Edit3, ImageIcon, Package, ArrowRight } from 'lucide-react'
 import ListingSubmitForm from './ListingSubmitForm'
+import ListingOnboardingPreview from './ListingOnboardingPreview'
+import { getHomePopularListings } from '@/lib/data/home'
 import { getPricingConfig } from '@/app/actions/pricing'
 import { siteConfig } from '@/lib/site'
 
 export const metadata: Metadata = {
-  title: 'Submit Listing',
+  title: 'List Your Business',
+  description: `See the annual listing fee, example business storefront and steps to list your business on ${siteConfig.name}.`,
   robots: {
     index: false,
     follow: false,
@@ -29,7 +31,21 @@ export default async function SubmitListingPage({
 }) {
   const supabase = await createClient()
   const user = await getAuthIdentity(supabase)
-  if (!user) redirect('/login?next=/listings/submit')
+  if (!user) {
+    const [pricing, examples] = await Promise.all([
+      getPricingConfig(),
+      // The preview must remain usable if the public storefront example
+      // cannot be loaded. It can fall back to a link to the directory.
+      getHomePopularListings().catch(() => []),
+    ])
+    return (
+      <ListingOnboardingPreview
+        currentPrice={pricing.current_price}
+        basePrice={pricing.base_price}
+        sample={examples.find((listing) => listing.subdomain) ?? examples[0] ?? null}
+      />
+    )
+  }
 
   const { submitted, name } = await searchParams
 

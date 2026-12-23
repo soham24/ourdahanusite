@@ -2,6 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
 import { buildCategoryGroups, type GroupThumbSource } from './category-groups'
+import { findCategoryGroupBySlug } from './listing-category'
 
 function listing(over: Partial<GroupThumbSource> = {}): GroupThumbSource {
   return {
@@ -98,4 +99,16 @@ test('lists only live member categories, with links', () => {
 
 test('empty input produces empty output', () => {
   assert.deepEqual(buildCategoryGroups({}, []), [])
+})
+
+
+test('group URL resolves every member category, not just the largest category', () => {
+  const out = buildCategoryGroups({ Restaurants: 4, Cafe: 3, 'Bakers & Sweets': 10 }, [])
+  assert.equal(out[0].count, 17)
+  assert.equal(out[0].href, '/listings?group=food-and-dining')
+  const slug = new URL(out[0].href, 'https://example.com').searchParams.get('group')!
+  const group = findCategoryGroupBySlug(slug)
+  assert.equal(group?.label, 'Food & Dining')
+  assert.deepEqual(group?.categories, ['Restaurants', 'Cafe', 'Homemade Food', 'Bakers & Sweets', 'Dairy & Milk', 'Farms & Organic'])
+  assert.equal(findCategoryGroupBySlug('unknown'), null)
 })

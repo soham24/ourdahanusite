@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import { useSearchParams } from 'next/navigation'
 import { Suspense } from 'react'
@@ -21,6 +22,7 @@ function LoginContent() {
   const [signInError, setSignInError] = useState(false)
   const [email, setEmail] = useState('')
   const [emailState, setEmailState] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle')
+  const listingOnboarding = searchParams.get('next') === '/listings/submit'
   const checkoutMatch = /^\/checkout\/([a-f0-9-]{36})$/i.exec(searchParams.get('next') || '')
 
   const handleGoogleSignIn = async () => {
@@ -85,9 +87,10 @@ function LoginContent() {
             <div className="w-16 h-16 bg-brand rounded-2xl flex items-center justify-center mx-auto mb-4">
               <span className="text-bg font-bold text-2xl">OD</span>
             </div>
-            <h1 className="text-2xl font-bold text-gray-900">{checkoutMatch ? 'Sign in to finish your order' : `Welcome to ${siteConfig.name}`}</h1>
-            <p className="text-gray-500 mt-2">{checkoutMatch ? 'You’ll return to checkout after signing in. No payment is taken at this step.' : 'Sign in to access your community'}</p>
+            <h1 className="text-2xl font-bold text-gray-900">{checkoutMatch ? 'Sign in to finish your order' : listingOnboarding ? 'Sign in to create your business listing' : `Welcome to ${siteConfig.name}`}</h1>
+            <p className="text-gray-500 mt-2">{checkoutMatch ? 'You’ll return to checkout after signing in. No payment is taken at this step.' : listingOnboarding ? 'You’ll return to the listing form after signing in. No payment is taken at this step.' : 'Sign in to access your community'}</p>
             {checkoutMatch && <a href={`/p/${checkoutMatch[1]}`} className="mt-3 inline-block text-sm font-semibold text-brand hover:underline">Back to item</a>}
+            {listingOnboarding && <Link href="/listings/submit" className="mt-3 inline-block text-sm font-semibold text-brand hover:underline">Back to listing details</Link>}
           </div>
 
           {(error || signInError) && (

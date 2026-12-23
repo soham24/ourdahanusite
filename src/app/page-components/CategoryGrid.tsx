@@ -43,11 +43,10 @@ export default function CategoryGrid({ groups }: CategoryGridProps) {
         <div className="grid grid-cols-2 gap-2.5 md:grid-cols-3 lg:grid-cols-6">
           {visibleGroups.map((group) => {
             const Icon = groupIcon(group.label)
-            const href = group.members[0]?.href ?? '/listings'
             return (
               <SafeAppLink
                 key={group.slug}
-                href={href}
+                href={group.href}
                 aria-label={`${group.label}, ${group.count} places`}
                 className="group flex min-h-[132px] flex-col justify-between rounded-2xl border border-[var(--od-border)] bg-white p-4 shadow-[0_6px_20px_rgba(46,18,5,0.04)] transition-[transform,border-color,box-shadow] hover:-translate-y-0.5 hover:border-[rgba(192,88,46,0.4)] hover:shadow-[0_12px_28px_rgba(46,18,5,0.08)] active:scale-[0.98]"
               >

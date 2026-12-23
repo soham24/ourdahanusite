@@ -21,6 +21,10 @@ export default async function BuyTogetherHome() {
       {[{ icon: Search, title: 'Find your item', body: 'Browse existing requests, or create one for the exact product you want.' }, { icon: Users, title: 'Build the group', body: 'Each interested person joins once. Everyone can see the count, not who joined.' }, { icon: LockKeyhole, title: 'Negotiate privately', body: 'Admin-reviewed dealers compete on price; only you decide whether an offer works for you.' }].map(({ icon: Icon, title, body }) =>
         <div key={title} className="rounded-2xl border border-stone-200 bg-white p-5"><Icon size={24} className="text-[var(--od-brand)]" /><h2 className="mt-3 font-bold">{title}</h2><p className="mt-2 text-sm leading-6 text-gray-600">{body}</p></div>)}
     </section>
+    <section aria-label="Dealer opportunities" className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-orange-200 bg-orange-50 p-5">
+      <div><h2 className="text-lg font-bold">Are you a retailer or dealer?</h2><p className="mt-1 text-sm text-gray-600">Browse active buying groups and open a relevant group to submit a quotation. OurDahanu reviews each offer before it becomes public.</p></div>
+      <a href="#groups" className="rounded-xl bg-[#301b12] px-4 py-3 text-sm font-semibold text-white">Find groups to quote →</a>
+    </section>
     <section id="groups">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-display text-3xl">Open buying groups</h2><p className="text-sm text-gray-500">Real interest, counted privately. No discounts guaranteed.</p></div><Link href="/buy-together/new" className="text-sm font-bold text-[var(--od-brand)] hover:underline">Can&apos;t find yours? Start one →</Link></div>
       <GroupList groups={groups} />

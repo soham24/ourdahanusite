@@ -8,6 +8,7 @@ import { requireAdmin } from '@/app/actions/admin'
 import { cleaned, validGroupId, type FormState } from '@/lib/buy-together'
 import { buildStandaloneUrl } from '@/lib/standalone-hosts'
 import { siteConfig } from '@/lib/site'
+import { eligibleMilestoneRecipients } from '@/lib/buy-together-sharing'
 
 type AdminBuyResult = FormState
 
@@ -55,18 +56,16 @@ export async function notifyBuyingGroup(_prior: AdminBuyResult, form: FormData):
   }
 
   const { data: members, error: membersError } = await db.from('buy_together_members')
-    .select('user_id,name,email,notified_at,notification_claimed_at').eq('group_id', groupId)
-  if (membersError || !members) return { error: 'Could not read group members.' }
+    .select('user_id,name,email,notified_at,notification_claimed_at,milestone_email_opt_in').eq('group_id', groupId)
+  if (membersError || !members) return { error: 'Could not verify milestone email preferences. No emails were sent.' }
   if (members.length < group.target_count) {
     return { error: 'The target number of buyers has not been reached.' }
   }
 
   const staleBefore = new Date(Date.now() - 15 * 60 * 1000).toISOString()
-  const eligible = members.filter(m =>
-    !m.notified_at && (!m.notification_claimed_at || m.notification_claimed_at < staleBefore)
-  )
+  const eligible = eligibleMilestoneRecipients(members, staleBefore)
   if (!eligible.length) {
-    return { error: '', success: 'No unsent buyers are available. An existing email batch may still be running.' }
+    return { error: '', success: 'No opted-in, unsent buyers are available. An existing email batch may still be running.' }
   }
 
   const { Resend } = await import('resend')
@@ -81,6 +80,7 @@ export async function notifyBuyingGroup(_prior: AdminBuyResult, form: FormData):
       .update({ notification_claimed_at: claimAt })
       .eq('group_id', groupId)
       .eq('user_id', member.user_id)
+      .eq('milestone_email_opt_in', true)
       .is('notified_at', null)
       .or(`notification_claimed_at.is.null,notification_claimed_at.lt.${staleBefore}`)
       .select('user_id').maybeSingle()
@@ -99,11 +99,18 @@ export async function notifyBuyingGroup(_prior: AdminBuyResult, form: FormData):
     }
 
     try {
+      const { data: stillEligible, error: eligibilityError } = await db.from('buy_together_members')
+        .select('user_id').eq('group_id', groupId).eq('user_id', member.user_id)
+        .eq('milestone_email_opt_in', true).eq('notification_claimed_at', claimAt).is('notified_at', null).maybeSingle()
+      if (eligibilityError || !stillEligible) {
+        await releaseClaim()
+        continue
+      }
       const { error: emailError } = await resend.emails.send({
         from: `${siteConfig.name} <hello@${siteConfig.domain}>`,
         to: member.email,
         subject: 'Your Buy Together group has reached its target!',
-        text: `Hello ${member.name},\n\nYour Buy Together group "${group.title}" has reached ${group.target_count} interested buyers. OurDahanu will coordinate next steps with you. No price or discount has been guaranteed and joining does not oblige you to buy.\n\nView group: ${link}\n\nYour contact details are not shared with other buyers. You can leave the group through the link above.\nOurDahanu`,
+        text: `Hello ${member.name},\n\nYour Buy Together group "${group.title}" has reached ${group.target_count} interested buyers. OurDahanu will coordinate next steps with you. No price or discount has been guaranteed and joining does not oblige you to buy.\n\nView group: ${link}\n\nYour contact details are not shared with other buyers. Manage preferences or leave the group through the link above.\nOurDahanu`,
       }, {
         idempotencyKey: `buytogether-ready/${groupId}/${member.user_id}`,
       })
@@ -134,5 +141,5 @@ export async function notifyBuyingGroup(_prior: AdminBuyResult, form: FormData):
     }
   }
   revalidatePath('/admin/buy-together')
-  return { error: '', success: `Submitted ${sent} email(s) to the provider. ${failed} failed. Up to 10 buyers per click; reload and retry outstanding registrations. Inbox delivery is not guaranteed.` }
+  return { error: '', success: `Submitted ${sent} email(s) to the provider. ${failed} failed. Up to 10 opted-in buyers per click; reload and retry outstanding registrations. Inbox delivery is not guaranteed.` }
 }

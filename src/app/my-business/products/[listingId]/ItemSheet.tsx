@@ -26,7 +26,7 @@ const inputCls = 'od-input w-full px-3.5 py-2.5 text-sm'
 const errorCls = 'mt-1 text-xs font-semibold text-[var(--od-danger)]'
 
 const PRICING_CHOICES: { value: PricingMode; title: string; hint: string }[] = [
-  { value: 'fixed', title: 'One price', hint: 'Customers can buy it online.' },
+  { value: 'fixed', title: 'One selling price', hint: 'Customers pay this price if your shop is live, otherwise they can enquire on WhatsApp.' },
   { value: 'options', title: 'Options', hint: 'Sizes or packs, each with its own price.' },
   { value: 'none', title: 'No fixed price', hint: 'Customers ask you on WhatsApp.' },
 ]
@@ -110,6 +110,7 @@ export default function ItemSheet({
     setInput((previous) => ({
       ...previous,
       pricingMode: mode,
+      priceNote: previous.pricingMode === mode ? previous.priceNote : '',
       // Start the options list with one row, carrying over a price already typed.
       options:
         mode === 'options' && previous.options.length === 0
@@ -208,9 +209,10 @@ export default function ItemSheet({
                 </div>
               </Field>
 
-              <Field label="Name" htmlFor="item-name" error={show('name') ? errors.name : undefined}>
+              <Field label="Product or service name (required)" htmlFor="item-name" hint="Describe the actual item. Put prices in the pricing section." error={show('name') ? errors.name : undefined}>
                 <input
                   id="item-name"
+                  required
                   value={input.name}
                   maxLength={NAME_MAX}
                   onChange={(event) => update('name', event.target.value)}
@@ -219,7 +221,7 @@ export default function ItemSheet({
                 />
               </Field>
 
-              <Field label="Description (optional)" htmlFor="item-description" hint={`${input.description.length}/${DESCRIPTION_MAX}`}>
+              <Field label="Description (recommended)" htmlFor="item-description" hint={`What is included, size, material or offer terms. ${input.description.length}/${DESCRIPTION_MAX}`}>
                 <textarea
                   id="item-description"
                   value={input.description}
@@ -230,7 +232,7 @@ export default function ItemSheet({
                 />
               </Field>
 
-              <Field label="Photo (optional)">
+              <Field label="Photo (recommended)" hint="Use a clear photo of the actual item (JPEG, PNG or WebP, up to 10 MB)." error={show('imageUrl') ? errors.imageUrl : undefined}>
                 <CompactImageUpload
                   value={input.imageUrl}
                   aspect={input.imageAspect}
@@ -269,7 +271,7 @@ export default function ItemSheet({
 
               {input.pricingMode === 'fixed' && (
                 <div className="grid grid-cols-2 gap-3">
-                  <Field label="Price (₹)" htmlFor="item-price" error={show('price') ? errors.price : undefined}>
+                  <Field label="Selling price (₹)" htmlFor="item-price" error={show('price') ? errors.price : undefined}>
                     <input
                       id="item-price"
                       inputMode="decimal"
@@ -294,6 +296,16 @@ export default function ItemSheet({
                       className={inputCls}
                     />
                   </Field>
+                  <div className="col-span-2">
+                    <Field
+                      label="MRP / regular price (₹, optional)"
+                      htmlFor="item-mrp"
+                      hint="Only enter a genuine regular price. If higher than your selling price, customers can see the comparison."
+                      error={show('priceNote') ? errors.priceNote : undefined}
+                    >
+                      <input id="item-mrp" inputMode="decimal" value={input.priceNote} onChange={(event) => update('priceNote', event.target.value)} placeholder="e.g. 200" className={inputCls} />
+                    </Field>
+                  </div>
                 </div>
               )}
 
