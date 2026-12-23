@@ -69,6 +69,15 @@ export function catalogPriceLine(item: Pick<CatalogItem, 'price_paise' | 'price_
   return item.price_note ?? 'Ask for price'
 }
 
+/** Optional advertised MRP for a fixed-price item; never used for charging. */
+export function catalogMrp(item: Pick<CatalogItem, 'price_paise' | 'price_note' | 'options'>): number | null {
+  if (item.price_paise === null || item.options.length > 0) return null
+  const match = /^MRP ₹(\d+(?:\.\d{1,2})?)$/.exec(item.price_note ?? '')
+  if (!match) return null
+  const paise = Math.round(Number(match[1]) * 100)
+  return paise >= item.price_paise && paise <= MAX_PRICE_PAISE ? paise : null
+}
+
 export type CatalogAction =
   | { kind: 'buy'; label: 'Buy' | 'Book'; href: string }
   | { kind: 'sold_out'; label: 'Sold out' }

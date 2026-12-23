@@ -54,6 +54,79 @@ async function visit(url, label) {
 for (const path of PAGES) await visit(`${BASE}${path}`, `signed out ${path}`)
 check(await page.locator('text=Sign In').first().isVisible(), 'signed out: navbar offers Sign In')
 
+// Marketplace reads approved active items, links to the real item route and
+// keeps hidden/unapproved items out, even when searching directly.
+await visit(`${BASE}/shop`, 'marketplace')
+check(await page.getByRole('heading', { name: 'Sample Thali Meal' }).isVisible(), 'marketplace shows published products')
+check(await page.getByRole('heading', { name: 'Sample Maths Tuition' }).isVisible(), 'marketplace shows published services')
+check(await page.getByText('Hidden sample catalogue item').count() === 0, 'marketplace hides inactive items')
+check(await page.getByText('Unapproved sample catalogue item').count() === 0, 'marketplace hides unapproved businesses')
+await page.getByRole('searchbox').fill('Sample Thali')
+await page.getByRole('button', { name: 'Search', exact: true }).click()
+await page.waitForURL(url => url.pathname === '/shop' && url.searchParams.get('q') === 'Sample Thali', { timeout: 15000 })
+await page.getByText('1–1 of 1 item', { exact: true }).waitFor({ state: 'visible', timeout: 15000 })
+check(await page.getByRole('heading', { name: 'Sample Maths Tuition' }).count() === 0, 'marketplace query filters results')
+await page.getByRole('link', { name: /Sample Thali Meal/ }).click()
+await page.getByRole('heading', { name: 'Sample Thali Meal', level: 1 }).waitFor({ state: 'visible', timeout: 15000 })
+check(await page.getByRole('link', { name: 'Order on WhatsApp' }).isVisible(), 'product detail keeps WhatsApp-only seller order action')
+
+// Confirm the public onboarding preview is visible before any sign-in.
+await visit(`${BASE}/listings/submit`, 'business onboarding preview')
+check(await page.getByRole('heading', { name: /Give your business a home/ }).isVisible(), 'onboarding explains the listing before login')
+check(await page.getByText('Annual listing fee', { exact: true }).isVisible(), 'onboarding shows annual pricing')
+await page.getByRole('link', { name: 'Sign in to create your listing' }).click()
+await page.getByRole('heading', { name: 'Sign in to create your business listing' }).waitFor({ state: 'visible' })
+check(new URL(page.url()).searchParams.get('next') === '/listings/submit', 'onboarding preserves the return to listing form')
+
+// Emergency information never implies that an empty community notice list is an official all-clear.
+await visit(`${BASE}/emergency`, 'official emergency information')
+check(await page.locator('a[href="tel:112"]').first().isVisible(), 'emergency page offers unified 112 number')
+check(await page.getByText('All clear.', { exact: false }).count() === 0, 'emergency page does not promise an all-clear')
+check(await page.getByText('Contact information checked against published sources', { exact: false }).isVisible(), 'emergency contact review date is visible')
+await visit(`${BASE}/appointments`, 'appointment directory')
+check(await page.getByRole('heading', { name: 'Book a slot, skip the queue.' }).isVisible(), 'appointment directory is accessible')
+
+// ── Grouped business discovery, Explore and universal search ───────────────
+await visit(`${BASE}/`, 'discovery: home')
+const foodTile = page.getByRole('link', { name: /Food & Dining, \d+ places/ })
+check(await foodTile.getAttribute('href') === '/listings?group=food-and-dining', 'discovery: Food & Dining tile links to the whole group')
+await foodTile.click()
+await page.getByRole('heading', { name: 'Food & Dining in Dahanu', exact: true }).waitFor({ timeout: 15_000 })
+for (const name of ['Seaside Thali House', 'Morning Brew Cafe', 'Green Acre Organic Farm']) {
+  check(await page.getByRole('heading', { name, exact: true }).isVisible(), `discovery: grouped directory includes ${name}`)
+}
+check(await page.getByRole('heading', { name: 'Harbour View Stay', exact: true }).count() === 0, 'discovery: excludes business outside selected group')
+await page.getByRole('link', { name: /^Cafe/ }).first().click()
+await page.waitForURL(/member=cafe/)
+await page.getByRole('heading', { name: 'Seaside Thali House' }).waitFor({ state: 'hidden', timeout: 15_000 })
+await page.getByRole('link', { name: 'All Food & Dining', exact: true }).click()
+await page.getByRole('heading', { name: 'Seaside Thali House' }).waitFor({ timeout: 15_000 })
+check(new URL(page.url()).searchParams.get('member') === null, 'discovery: group member filters can return to all group listings')
+await page.getByRole('combobox', { name: 'Sort businesses' }).selectOption('a-z')
+await page.waitForURL(/sort=a-z/)
+const groupSearch = page.getByRole('textbox', { name: 'Search businesses, services or areas' })
+await groupSearch.fill('Morning Brew')
+await page.getByRole('heading', { name: 'Morning Brew Cafe' }).waitFor({ timeout: 15_000 })
+await page.getByRole('heading', { name: 'Seaside Thali House' }).waitFor({ state: 'hidden', timeout: 15_000 })
+check(new URL(page.url()).searchParams.get('group') === 'food-and-dining', 'discovery: search and sort preserve the selected group')
+
+await visit(`${BASE}/explore`, 'discovery: Explore hub')
+check(await page.getByRole('heading', { name: 'Explore Dahanu' }).isVisible(), 'discovery: unified Explore heading')
+for (const href of ['/listings', '/shop', '/guides', '/polls', '/play']) {
+  check(await page.locator(`main a[href="${href}"]`).count() > 0, `discovery: Explore links to ${href}`)
+}
+check((await page.locator('main a[href*="find.localhost"]').count()) > 0, 'discovery: Explore links to standalone Find')
+check((await page.locator('main a[href*="buytogether.localhost"]').count()) === (BUY_TOGETHER ? 1 : 0), 'discovery: Explore respects Buy Together launch flag')
+
+await visit(`${BASE}/search?q=chikoo&kind=guide`, 'discovery: guide search')
+check(await page.getByRole('heading', { name: /Chikoo Season in Dahanu/ }).isVisible(), 'discovery: published guides appear in search')
+check(await page.locator('nav[aria-label="Result types"] a[aria-current="page"]').innerText().then(text => text.startsWith('Guides')), 'discovery: result type is selected')
+await visit(`${BASE}/search?q=Electrican&kind=professional`, 'discovery: typo-tolerant professional search')
+check(await page.getByRole('heading', { name: 'Ravi Electricals', exact: true }).isVisible(), 'discovery: existing typo-tolerant professional search works')
+await page.getByRole('link', { name: 'Bordi', exact: true }).click()
+await page.getByRole('heading', { name: 'No results found', exact: true }).waitFor({ timeout: 15_000 })
+check(await page.getByRole('link', { name: 'Clear filters', exact: true }).isVisible(), 'discovery: area filter has clear recovery action')
+
 // A business subdomain serves that business's page (src/proxy.ts).
 // Chromium resolves *.localhost to the loopback address by itself.
 const subdomainBase = BASE.replace('://localhost', '://seaside-thali.localhost')
@@ -74,6 +147,12 @@ if (BUY_TOGETHER) {
   const buyHost = BASE.replace('://localhost', '://buytogether.localhost')
   await visit(`${buyHost}/`, 'Buy Together standalone subdomain')
   check(await page.locator('text=More buyers.').first().isVisible(), 'Buy Together standalone routing')
+  const ogImage = await page.locator('meta[property="og:image"]').first().getAttribute('content')
+  const twitterImage = await page.locator('meta[name="twitter:image"]').first().getAttribute('content')
+  check(Boolean(ogImage?.endsWith('/api/buy-together/social-image/v1')), 'Buy Together has a dedicated Open Graph image')
+  check(twitterImage === ogImage, 'Buy Together uses the same branded Twitter image')
+  const card = await page.request.get(`${BASE}/api/buy-together/social-image/v1`)
+  check(card.ok() && card.headers()['content-type']?.includes('image/png'), 'Buy Together social image is publicly served as PNG')
   await visit(`${BASE}/buy-together/new`, 'Buy Together login gate')
   check(await page.locator('text=Sign in to start a group').first().isVisible(), 'Buy Together requires authentication')
 }
@@ -103,6 +182,31 @@ if (link) {
   check(new URL(page.url()).pathname === '/admin', `sign-in: landed on /admin (got ${new URL(page.url()).pathname})`)
   check(await page.locator('text=Today\'s control room').first().isVisible(), 'sign-in: admin dashboard renders')
 
+  // Only exercise the global notification switch on our disposable local
+  // stack. Never call a real cron endpoint or send anything from this test.
+  if (['localhost', '127.0.0.1'].includes(new URL(BASE).hostname)) {
+    const monthlySwitch = page.getByRole('switch', { name: 'Monthly business summaries' })
+    await monthlySwitch.waitFor({ state: 'visible', timeout: 15_000 })
+    check(await monthlySwitch.getAttribute('aria-checked') === 'false', 'monthly summaries default to off')
+    try {
+      await monthlySwitch.click()
+      await page.getByRole('switch', { name: 'Monthly business summaries', checked: true })
+        .waitFor({ state: 'visible', timeout: 15_000 })
+      await visit(`${BASE}/admin`, 'monthly summary setting reloaded (on)')
+      check(await monthlySwitch.getAttribute('aria-checked') === 'true', 'monthly summary enable persists')
+    } finally {
+      // Restore the safe setting even if the preceding check fails.
+      await visit(`${BASE}/admin`, 'monthly summary reset')
+      await monthlySwitch.waitFor({ state: 'visible', timeout: 15_000 })
+      if (await monthlySwitch.getAttribute('aria-checked') === 'true') await monthlySwitch.click()
+      await page.getByRole('switch', { name: 'Monthly business summaries', checked: false })
+        .waitFor({ state: 'visible', timeout: 15_000 })
+      await visit(`${BASE}/admin`, 'monthly summary setting reloaded (off)')
+      check(await monthlySwitch.getAttribute('aria-checked') === 'false', 'monthly summary disable persists')
+    }
+  }
+
+
   // ── Signed in ──────────────────────────────────────────────────────────
   for (const path of [...PAGES, '/admin', '/profile']) await visit(`${BASE}${path}`, `signed in ${path}`)
   check(await page.locator('text=Sign out').first().isVisible(), 'signed in: navbar offers Sign out')
@@ -120,6 +224,15 @@ if (link) {
     await page.waitForURL(new RegExp('/buy-together/g/[0-9a-f-]{36}$'), { timeout: 15_000 })
     await page.getByText('Awaiting admin review').first().waitFor({ state: 'visible', timeout: 15_000 })
     check(await page.getByText('Awaiting admin review').first().isVisible(), 'new buying group pending moderation')
+    const pendingGroupId = new URL(page.url()).pathname.split('/').pop()
+    check((await page.request.get(`${BASE}/api/buy-together/social-image/v1/${pendingGroupId}`)).status() === 404, 'pending group progress image is not public')
+    check(await page.getByRole('button', { name: 'Share invitation' }).count() === 0, 'pending group cannot be shared')
+    check(await page.getByText('Target reached email: Off', { exact: true }).isVisible(), 'new member has not opted into milestone email')
+    await page.getByRole('button', { name: 'Email me when target is reached' }).click()
+    await page.getByText('Target email enabled.', { exact: true }).waitFor({ timeout: 15000 })
+    await page.getByRole('button', { name: 'Turn target email off' }).click()
+    await page.getByText('Target email disabled.', { exact: true }).waitFor({ timeout: 15000 })
+
     await page.getByText('1 interested buyers').first().waitFor({ state: 'visible', timeout: 15_000 })
     check(await page.getByText('1 interested buyers').first().isVisible(), 'creator counted once')
 
@@ -146,6 +259,15 @@ if (link) {
       check(await page.getByRole('heading', { name: 'E2E Honda City bulk purchase' }).isVisible(), 'click opens group detail')
       await page.getByText('1 interested buyers').first().waitFor({ state: 'visible', timeout: 15_000 })
       check(await page.getByText('1 interested buyers').first().isVisible(), 'group progress count visible on detail')
+      await page.getByRole('button', { name: 'Share invitation' }).waitFor()
+      check(await page.getByText('9 more buyers to reach the target').isVisible(), 'group shows remaining buyer target')
+      const groupId = groupHref.split('/').pop()
+      check((await page.locator('meta[property="og:title"]').first().getAttribute('content'))?.includes('E2E Honda City bulk purchase'), 'group has its own share title')
+      check((await page.locator('meta[property="og:image"]').first().getAttribute('content'))?.endsWith(`/api/buy-together/social-image/v1/${groupId}`), 'group has a group-specific share image')
+      const progressImage = await page.request.get(`${BASE}/api/buy-together/social-image/v1/${groupId}`)
+      check(progressImage.ok() && progressImage.headers()['content-type']?.includes('image/png'), 'public group progress card is PNG')
+      check((await page.getByRole('link', { name: 'WhatsApp', exact: true }).getAttribute('href'))?.startsWith('https://wa.me/?text='), 'invitation opens user-selected WhatsApp recipients; no automatic sends')
+
 
       await visit(`${BASE}${groupHref}/offer`, 'dealer offer submission form')
       await page.locator('input[name="dealer_name"]').fill('E2E Palghar Motors')

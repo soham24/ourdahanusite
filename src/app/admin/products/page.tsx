@@ -7,6 +7,7 @@ import {
   Store,
 } from 'lucide-react'
 
+import { catalogQualityIssues } from '@/lib/catalog/quality'
 import { requireAdmin } from '@/app/actions/admin'
 import SellingStatusBadge from '@/app/admin/payments/SellingStatusBadge'
 import { deriveSellingStatus } from '@/lib/selling/shop-mode'
@@ -27,6 +28,10 @@ type AdminListingRow = {
 type ProductRow = {
   listing_id: string
   is_active: boolean
+  name: string
+  description: string | null
+  image_url: string | null
+  image_thumb_url: string | null
 }
 
 type PaymentConfigRow = {
@@ -50,7 +55,7 @@ export default async function AdminProductsIndex() {
         .from('listings')
         .select('id, name, category, subdomain, payments_enabled, payments_suspended_at, approved')
         .order('name', { ascending: true }),
-      adminClient.from('listing_products').select('listing_id, is_active'),
+      adminClient.from('listing_products').select('listing_id, is_active, name, description, image_url, image_thumb_url'),
       adminClient.from('listing_payment_configs').select('listing_id, verified_at, razorpay_key_id'),
     ])
 
@@ -60,9 +65,11 @@ export default async function AdminProductsIndex() {
 
   const totalByListing = new Map<string, number>()
   const activeByListing = new Map<string, number>()
+  const qualityByListing = new Map<string, number>()
   for (const p of products) {
     totalByListing.set(p.listing_id, (totalByListing.get(p.listing_id) ?? 0) + 1)
     if (p.is_active) {
+      if (catalogQualityIssues(p).length > 0) qualityByListing.set(p.listing_id, (qualityByListing.get(p.listing_id) ?? 0) + 1)
       activeByListing.set(p.listing_id, (activeByListing.get(p.listing_id) ?? 0) + 1)
     }
   }
@@ -88,6 +95,7 @@ export default async function AdminProductsIndex() {
         }),
         totalProducts,
         activeProducts,
+        qualityIssues: qualityByListing.get(listing.id) ?? 0,
       }
     })
     .sort(
@@ -183,6 +191,22 @@ export default async function AdminProductsIndex() {
           <p className="mt-4 text-3xl font-bold text-[#2d160b]">{totalProductsCount}</p>
           <p className="mt-2 text-sm text-[#7c6253]">Products &amp; services across all listings.</p>
         </div>
+      </section>
+
+      <section className="rounded-[28px] border border-amber-200 bg-amber-50 p-6">
+        <h2 className="text-lg font-bold text-amber-900">Catalogue quality review</h2>
+        <p className="mt-2 text-sm text-amber-800">Active items with vague names, missing descriptions or missing/invalid photos. They remain visible until a seller or admin deliberately edits or hides them.</p>
+        {rows.some((row) => row.qualityIssues > 0) ? (
+          <ul className="mt-4 space-y-2">
+            {rows.filter((row) => row.qualityIssues > 0).sort((a, b) => b.qualityIssues - a.qualityIssues).map((row) => (
+              <li key={row.id}>
+                <Link href={`/admin/products/${row.id}`} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-white px-4 py-3 font-semibold text-amber-900 hover:underline">
+                  <span>{row.name}</span><span>{row.qualityIssues} {row.qualityIssues === 1 ? 'item' : 'items'} to review →</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : <p className="mt-3 text-sm text-amber-900">No active items flagged.</p>}
       </section>
 
       <section className="rounded-[28px] border border-[#eee2d7] bg-white p-6 shadow-sm">

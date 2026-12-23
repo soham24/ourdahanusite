@@ -15,6 +15,7 @@ import { siteConfig } from '@/lib/site'
 
 interface Props {
   activeCategory: string | null
+  activeGroup?: string | null
   listings: DirectoryListing[]
   sortedCategories: string[]
   categoryCounts: Record<string, number>
@@ -25,6 +26,7 @@ interface Props {
 
 export default function ListingsDirectoryContent({
   activeCategory,
+  activeGroup = null,
   listings,
   sortedCategories,
   categoryCounts,
@@ -32,11 +34,12 @@ export default function ListingsDirectoryContent({
   basePrice,
   canonicalUrl,
 }: Props) {
-  const collectionName = activeCategory
-    ? `${activeCategory} in ${siteConfig.town}`
+  const activeLabel = activeCategory || activeGroup
+  const collectionName = activeLabel
+    ? `${activeLabel} in ${siteConfig.town}`
     : `Business Listings in ${siteConfig.town}`
-  const collectionDescription = activeCategory
-    ? `Browse ${listings.length} ${activeCategory.toLowerCase()} business${listings.length === 1 ? '' : 'es'} in ${siteConfig.areas} on ${siteConfig.name}.`
+  const collectionDescription = activeLabel
+    ? `Browse ${listings.length} ${activeLabel.toLowerCase()} business${listings.length === 1 ? '' : 'es'} in ${siteConfig.areas} on ${siteConfig.name}.`
     : `Browse verified businesses, services, shops, restaurants, hotels, and local professionals in ${siteConfig.town} on ${siteConfig.name}.`
 
   const breadcrumbSchema = {
@@ -55,12 +58,12 @@ export default function ListingsDirectoryContent({
         name: 'Business Listings',
         item: `${SITE_URL}/listings`,
       },
-      ...(activeCategory
+      ...(activeLabel
         ? [
             {
               '@type': 'ListItem',
               position: 3,
-              name: activeCategory,
+              name: activeLabel,
               item: canonicalUrl,
             },
           ]
@@ -101,9 +104,9 @@ export default function ListingsDirectoryContent({
           as="h1"
           className="mb-0"
           label="Local directory"
-          title={activeCategory ? `${activeCategory} in ${siteConfig.town}` : `Business Listings in ${siteConfig.town}`}
-          sub={activeCategory
-            ? `${listings.length} business${listings.length !== 1 ? 'es' : ''} currently visible in ${activeCategory}. Search, sort, and compare before you contact them.`
+          title={activeLabel ? `${activeLabel} in ${siteConfig.town}` : `Business Listings in ${siteConfig.town}`}
+          sub={activeLabel
+            ? `${listings.length} business${listings.length !== 1 ? 'es' : ''} currently visible in ${activeLabel}. Search, sort, and compare before you contact them.`
             : `Search, sort, and compare trusted businesses and services across ${siteConfig.areas}.`}
         />
 
@@ -116,6 +119,7 @@ export default function ListingsDirectoryContent({
       <Suspense fallback={<p role="status" className="py-8">Loading businesses…</p>}>
       <ListingsDirectoryResults
         activeCategory={activeCategory}
+        activeGroup={activeGroup}
         listings={listings}
         sortedCategories={sortedCategories}
         categoryCounts={categoryCounts}
@@ -153,9 +157,9 @@ export default function ListingsDirectoryContent({
           >
             Claim Your Profile
           </Button>
-          {activeCategory ? (
+          {activeLabel ? (
             <p className="text-[var(--od-muted)] mt-4 text-xs">
-              Want to rank for {activeCategory.toLowerCase()} in {siteConfig.town}? Claim this page with your business listing.
+              Want to rank for {activeLabel.toLowerCase()} in {siteConfig.town}? Claim this page with your business listing.
             </p>
           ) : null}
         </Card>

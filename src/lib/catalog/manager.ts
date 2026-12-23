@@ -1,4 +1,4 @@
-import { formatPaise, isBuyable, lowestOptionPrice } from './catalog'
+import { catalogMrp, formatPaise, isBuyable, lowestOptionPrice } from './catalog'
 import type { CatalogItem } from './types'
 import { parsePrice, parseStock, type CatalogItemInput } from './validate'
 
@@ -63,6 +63,7 @@ const rupees = (paise: number) => String(paise / 100)
 const stockText = (stock: number | null) => (stock === null ? '' : String(stock))
 
 export function catalogItemToInput(item: CatalogItem): CatalogItemInput {
+  const mrp = catalogMrp(item)
   return {
     type: item.type,
     name: item.name,
@@ -72,7 +73,9 @@ export function catalogItemToInput(item: CatalogItem): CatalogItemInput {
     pricingMode: item.options.length > 0 ? 'options' : item.price_paise !== null ? 'fixed' : 'none',
     price: item.price_paise !== null ? rupees(item.price_paise) : '',
     stock: stockText(item.quantity_in_stock),
-    priceNote: item.price_note ?? '',
+    priceNote: item.options.length === 0 && item.price_paise !== null
+      ? (mrp !== null ? rupees(mrp) : '')
+      : item.price_note ?? '',
     options: item.options.map((option) => ({
       id: option.id,
       label: option.label,
@@ -86,6 +89,8 @@ export function catalogItemToInput(item: CatalogItem): CatalogItemInput {
 export function previewCatalogItem(input: CatalogItemInput, id = 'preview'): CatalogItem {
   const price = input.pricingMode === 'fixed' ? parsePrice(input.price) : null
   const stock = input.pricingMode === 'fixed' ? parseStock(input.stock) : null
+  const mrp = input.pricingMode === 'fixed' && input.priceNote.trim() ? parsePrice(input.priceNote) : null
+  const priceNote = input.pricingMode === 'none' ? input.priceNote.trim() || null : mrp && !('error' in mrp) ? `MRP ₹${mrp.paise / 100}` : null
   const options =
     input.pricingMode === 'options'
       ? input.options.flatMap((row, index) => {
@@ -111,7 +116,7 @@ export function previewCatalogItem(input: CatalogItemInput, id = 'preview'): Cat
     name: input.name.trim() || 'Item name',
     description: input.description.trim() || null,
     price_paise: price && !('error' in price) ? price.paise : null,
-    price_note: input.pricingMode === 'none' ? input.priceNote.trim() || null : null,
+    price_note: priceNote,
     quantity_in_stock: stock && !('error' in stock) ? stock.stock : null,
     image_url: input.imageUrl || null,
     image_thumb_url: input.imageUrl || null,

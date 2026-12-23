@@ -15,6 +15,9 @@ import {
 } from 'lucide-react'
 
 import { getUserRole } from '@/app/actions/admin'
+import { createAdminClient } from '@/lib/supabase/admin-client'
+import { getMonthlySummarySetting } from '@/lib/monthly-summary-settings'
+import MonthlySummaryControl from './MonthlySummaryControl'
 
 type Tone = 'amber' | 'blue' | 'green' | 'purple' | 'red' | 'slate'
 
@@ -83,6 +86,7 @@ export default async function AdminOverviewPage() {
 
   const canAdmin = role === 'admin'
   const canModerateContent = role === 'admin' || role === 'moderator'
+  const monthlySummarySetting = canAdmin ? await getMonthlySummarySetting(createAdminClient()) : null
 
   const reviewQueues = [
     ...(canModerateContent
@@ -225,6 +229,8 @@ export default async function AdminOverviewPage() {
           )}
         </div>
       </section>
+
+      {monthlySummarySetting && <MonthlySummaryControl setting={monthlySummarySetting} />}
 
       <section aria-label="Admin status" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {statusCards.map((card) => {

@@ -3,6 +3,7 @@ import test from 'node:test'
 
 import {
   catalogItemAction,
+  catalogMrp,
   catalogPriceLine,
   catalogWhatsAppHref,
   firstAvailableOptionId,
@@ -200,7 +201,7 @@ test('validateCatalogItem: a name is required and capped; photo links must be we
   const long = validateCatalogItem(input({ name: 'x'.repeat(100) }))
   assert.equal(long.ok && long.values.name.length, 80)
   const script = validateCatalogItem(input({ imageUrl: 'javascript:alert(1)' }))
-  assert.equal(script.ok && script.values.image_url, null)
+  assert.equal(!script.ok && script.errors.imageUrl, 'Choose a valid photo or remove the old photo.')
 })
 
 test('validateCatalogItem: options replace the item price and stock', () => {
@@ -360,4 +361,33 @@ test('previewCatalogItem shows what customers will see before saving', () => {
   assert.equal(catalogPriceLine(preview), 'From ₹180')
   assert.equal(isSoldOut(preview), true)
   assert.equal(previewCatalogItem(input({ name: '' })).name, 'Item name')
+})
+
+test('meaningful product/service title is required, including in Marathi', () => {
+  for (const name of ['200/-', '₹200', 'Rs. 1,000', 'MRP ₹200', '₹200 offer only', '२००/-', '200rs']) {
+    const result = validateCatalogItem(input({ name }))
+    assert.equal(!result.ok && result.errors.name, 'Enter the actual product or service name, not just a price.', name)
+  }
+  assert.equal(validateCatalogItem(input({ name: 'आंबे १ किलो' })).ok, true)
+  assert.equal(validateCatalogItem(input({ name: '3M tape' })).ok, true)
+})
+
+test('MRP comparison remains separate from charge and rejects lower figures', () => {
+  const result = validateCatalogItem(input({ price: '149', priceNote: '200' }))
+  assert.equal(result.ok && result.values.price_paise, 14900)
+  assert.equal(result.ok && result.values.price_note, 'MRP ₹200')
+  assert.equal(catalogMrp(item({ price_paise: 14900, price_note: 'MRP ₹200' })), 20000)
+  assert.equal(catalogPriceLine(item({ price_paise: 14900, price_note: 'MRP ₹200' })), '₹149')
+  assert.equal(catalogMrp(item({ price_paise: 25000, price_note: 'MRP ₹200' })), null)
+  assert.equal(catalogItemToInput(item({ price_paise: 14900, price_note: 'MRP ₹200' })).priceNote, '200')
+  const below = validateCatalogItem(input({ price: '200', priceNote: '149' }))
+  assert.equal(!below.ok && below.errors.priceNote, 'MRP cannot be below the selling price.')
+  assert.equal(validateCatalogItem(input({ priceNote: 'special deal' })).ok, false)
+})
+
+test('bad photo links do not get silently dropped', () => {
+  for (const imageUrl of ['https://', 'javascript:alert(1)', 'https://user:password@example.com/photo.jpg']) {
+    assert.equal(validateCatalogItem(input({ imageUrl })).ok, false, imageUrl)
+  }
+  assert.equal(validateCatalogItem(input({ imageUrl: 'https://example.com/photo.jpg' })).ok, true)
 })

@@ -1,5 +1,7 @@
 import type { Metadata } from 'next'
 import { Suspense } from 'react'
+import Link from 'next/link'
+import { ArrowRight, Compass } from 'lucide-react'
 import TelegramNotificationPrompt from '@/components/TelegramNotificationPrompt'
 
 import {
@@ -74,6 +76,12 @@ export default function HomePage() {
   return (
     <>
       <HeroSection />
+      <div className="mx-auto flex max-w-[1160px] flex-wrap items-center justify-between gap-3 px-4 py-5 sm:px-6">
+        <p className="text-sm font-semibold text-[var(--od-ink-2)]">Businesses, jobs, bookings, local shopping and more</p>
+        <Link href="/explore" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[var(--od-border)] bg-white px-4 py-2 text-sm font-bold text-[var(--od-brand)] hover:border-[var(--od-brand)]">
+          <Compass size={17} aria-hidden /> Explore all experiences <ArrowRight size={14} aria-hidden />
+        </Link>
+      </div>
       <TelegramNotificationPrompt />
       {BUY_TOGETHER_ENABLED && <BuyTogetherHomeSection />}
 
