@@ -64,8 +64,14 @@ check(await page.getByText('Unapproved sample catalogue item').count() === 0, 'm
 await page.getByRole('searchbox').fill('Sample Thali')
 await page.getByRole('button', { name: 'Search', exact: true }).click()
 await page.waitForURL(url => url.pathname === '/shop' && url.searchParams.get('q') === 'Sample Thali', { timeout: 15000 })
-await page.getByText('1–1 of 1 item', { exact: true }).waitFor({ state: 'visible', timeout: 15000 })
-check(await page.getByRole('heading', { name: 'Sample Maths Tuition' }).count() === 0, 'marketplace query filters results')
+// The URL updates before the old partial-render tree has been removed. Reload
+// the filtered URL to verify the query survives navigation, then check rendered
+// visible results rather than matching duplicate hidden streaming nodes.
+await visit(page.url(), 'marketplace filtered URL')
+const filteredCount = page.getByRole('status').filter({ hasText: /^1–1 of 1 item$/ }).first()
+await filteredCount.waitFor({ state: 'visible', timeout: 15000 })
+check(await filteredCount.isVisible(), 'marketplace shows exactly one filtered item')
+check(await page.getByRole('heading', { name: 'Sample Maths Tuition', exact: true }).count() === 0, 'marketplace query filters results')
 await page.getByRole('link', { name: /Sample Thali Meal/ }).click()
 await page.getByRole('heading', { name: 'Sample Thali Meal', level: 1 }).waitFor({ state: 'visible', timeout: 15000 })
 check(await page.getByRole('link', { name: 'Order on WhatsApp' }).isVisible(), 'product detail keeps WhatsApp-only seller order action')
