@@ -3,9 +3,28 @@ import type { Metadata } from 'next'
 import { Plus, ShoppingBasket } from 'lucide-react'
 import { siteConfig } from '@/lib/site'
 
+const title = 'Buy Together — OurDahanu'
+const description = 'Join neighbours to negotiate better prices. Private buyers, public group counts. No obligation to purchase.'
+const socialImage = `https://buytogether.${siteConfig.domain}/api/buy-together/social-image/v1`
+
 export const metadata: Metadata = {
-  title: { absolute: 'Buy Together — OurDahanu' },
-  description: 'Join neighbours to negotiate better prices. Private buyers, public group counts. No obligation to purchase.',
+  title: { absolute: title },
+  description,
+  applicationName: 'Buy Together',
+  openGraph: {
+    type: 'website',
+    locale: 'en_IN',
+    siteName: 'Buy Together',
+    title,
+    description,
+    images: [{ url: socialImage, width: 1200, height: 630, type: 'image/png', alt: 'Buy Together — More buyers. Better bargaining power.' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title,
+    description,
+    images: [socialImage],
+  },
 }
 
 export default function BuyTogetherLayout({ children }: { children: React.ReactNode }) {
