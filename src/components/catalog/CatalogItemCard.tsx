@@ -4,7 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { Check, Link2, MessageCircle, Package, ShoppingBag, Wrench } from 'lucide-react'
 
-import { catalogPriceLine, type CatalogAction } from '@/lib/catalog/catalog'
+import { catalogMrp, formatPaise, catalogPriceLine, type CatalogAction } from '@/lib/catalog/catalog'
 import type { CatalogItem } from '@/lib/catalog/types'
 import { getServiceImageAspectOption } from '@/lib/service-image'
 import ExpandableDescription from './ExpandableDescription'
@@ -100,6 +100,7 @@ export default function CatalogItemCard({
   const aspect = getServiceImageAspectOption(item.image_aspect, 'square')
   const imageUrl = item.image_url || item.image_thumb_url
   const isService = item.type === 'service'
+  const mrp = catalogMrp(item)
 
   return (
     <article id={`item-${item.id}`} className="od-card flex scroll-mt-28 flex-col overflow-hidden">
@@ -136,7 +137,7 @@ export default function CatalogItemCard({
             className="text-sm leading-relaxed text-[var(--od-muted)]"
           />
         )}
-        <p className="mt-auto pt-1 text-lg font-extrabold text-[var(--od-ink)]">{catalogPriceLine(item)}</p>
+        <p className="mt-auto pt-1 text-lg font-extrabold text-[var(--od-ink)]">{catalogPriceLine(item)}{mrp !== null && mrp > (item.price_paise ?? 0) && <span className="ml-2 text-xs font-normal text-[var(--od-muted)]">MRP <s>{formatPaise(mrp)}</s></span>}</p>
         <div className="flex flex-wrap items-center gap-2">
           <CatalogActionButton action={action} whatsappHref={whatsappHref} />
           {shareUrl && <ShareButton url={shareUrl} />}

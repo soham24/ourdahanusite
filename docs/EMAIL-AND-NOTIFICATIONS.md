@@ -30,7 +30,8 @@ Admins can enable or disable **Monthly business summaries** from the admin overv
 (`/admin`). The setting is global and defaults to off. When enabled, the existing
 monthly cron runs at 09:00 IST on the 1st, summarizing the previous month. Owners'
 individual notification preferences still apply. Turning the flag off skips monthly
-summaries across all channels without marking listings as sent. Missing or invalid
+summaries across all channels without marking unprocessed listings as sent. A delivery
+that was already in flight may finish. Missing or invalid
 settings are treated as off, and database read failures stop the job. Other
 notifications and newsletters are unchanged. Turning it on does not send a report
 immediately; the next scheduled run uses the existing monthly reporting logic.

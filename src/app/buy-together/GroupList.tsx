@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react'
 import Link, { useLinkStatus } from 'next/link'
 import { LoaderCircle, Search, ShoppingBasket } from 'lucide-react'
 import { BUY_CATEGORIES, CATEGORY_LABELS, type BuyCategory, type PublicBuyGroup } from '@/lib/buy-together'
+import { groupPhase, groupProgress } from '@/lib/buy-together-sharing'
 
 
 /**
@@ -60,9 +61,11 @@ export default function GroupList({ groups }: { groups: PublicBuyGroup[] }) {
         <span className="text-xs font-bold uppercase tracking-wider text-[var(--od-brand)]">{CATEGORY_LABELS[group.category]}</span>
         <h3 className="mt-3 line-clamp-2 text-lg font-bold group-hover:text-[var(--od-brand)]">{group.title}</h3>
         <p className="mt-1 text-xs text-gray-500">{group.area} {group.brand && `· ${group.brand}`} {group.model && `· ${group.model}`}</p>
+        <span className="mt-3 w-fit rounded-full bg-stone-100 px-2.5 py-1 text-xs font-semibold text-gray-700">{groupPhase(group.status, group.memberCount, group.target_count).label}</span>
         <div className="mt-auto pt-6">
           <div className="flex justify-between text-sm"><strong>{group.memberCount} interested</strong><span className="text-gray-500">Target {group.target_count}</span></div>
-          <div className="mt-2 h-2 overflow-hidden rounded-full bg-stone-100"><div className="h-full rounded-full bg-orange-500" style={{ width: `${Math.min(100, group.memberCount / group.target_count * 100)}%` }} /></div>
+          <div className="mt-2 h-2 overflow-hidden rounded-full bg-stone-100"><div className="h-full rounded-full bg-orange-500" style={{ width: `${groupProgress(group.memberCount, group.target_count).percent}%` }} /></div>
+          <p className="mt-2 text-xs font-medium text-gray-600">{groupProgress(group.memberCount, group.target_count).label}</p>
           <GroupNavigationStatus negotiating={group.status === 'negotiating'} />
         </div>
       </Link>)}

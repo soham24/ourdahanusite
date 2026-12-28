@@ -4,7 +4,7 @@ import { CACHE_TAGS } from '@/lib/cache-tags'
 import { PUBLIC_CONTENT_CACHE } from '@/lib/cache-policy'
 import { getCachedPricingConfig } from '@/lib/data/pricing'
 import { logCacheRegeneration } from '@/lib/isr-debug'
-import { sortCategoriesForDiscovery } from '@/lib/listing-category'
+import { findCategoryGroupBySlug, sortCategoriesForDiscovery } from '@/lib/listing-category'
 import { createPublicClient } from '@/lib/supabase/public'
 import { readOrThrow } from '@/lib/data/read'
 import { siteConfig } from '@/lib/site'
@@ -91,7 +91,7 @@ export async function getListingCategories() {
   }
 }
 
-export async function getListingsDirectoryData(activeCategory: string | null = null) {
+export async function getListingsDirectoryData(activeCategory: string | null = null, activeGroupSlug: string | null = null) {
   'use cache: remote'
 
   cacheLife(PUBLIC_CONTENT_CACHE)
@@ -101,7 +101,7 @@ export async function getListingsDirectoryData(activeCategory: string | null = n
   logCacheRegeneration({
     scope: 'listings:directory',
     tags: [CACHE_TAGS.listings, CACHE_TAGS.listingCategories, CACHE_TAGS.pricing],
-    detail: { activeCategory },
+    detail: { activeCategory, activeGroupSlug },
   })
 
   const [pricing, categoryData] = await Promise.all([
@@ -120,8 +120,11 @@ export async function getListingsDirectoryData(activeCategory: string | null = n
     .order('id', { ascending: true })
     .limit(DIRECTORY_LISTING_CAP)
 
+  const activeGroup = activeGroupSlug ? findCategoryGroupBySlug(activeGroupSlug) : null
   if (activeCategory) {
     query = query.eq('category', activeCategory) as typeof query
+  } else if (activeGroup) {
+    query = query.in('category', [...activeGroup.categories]) as typeof query
   }
 
   const listings = (readOrThrow(await query, 'listings') || []) as DirectoryListing[]
@@ -129,7 +132,9 @@ export async function getListingsDirectoryData(activeCategory: string | null = n
   return {
     activeCategory,
     listings,
-    sortedCategories: categoryData.sortedCategories,
+    sortedCategories: activeGroup
+      ? categoryData.sortedCategories.filter((category) => (activeGroup.categories as readonly string[]).includes(category))
+      : categoryData.sortedCategories,
     categoryCounts: categoryData.categoryCounts,
     categories: categoryData.categories,
     currentPrice: pricing.current_price,

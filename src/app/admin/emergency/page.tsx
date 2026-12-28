@@ -33,17 +33,19 @@ function timeAgo(dateStr: string) {
 
 export default async function AdminEmergencyPage() {
   let alerts: Record<string, unknown>[] = []
+  let loadFailed = false
 
   try {
     const supabase = await createClient()
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from('emergency_alerts')
       .select('*')
       .eq('active', true)
       .order('created_at', { ascending: false })
+    if (error) throw error
     alerts = data || []
   } catch {
-    // DB error
+    loadFailed = true
   }
 
   return (
@@ -58,7 +60,7 @@ export default async function AdminEmergencyPage() {
             Emergency Alerts
           </h1>
           <p className="text-gray-500 text-sm mt-0.5">
-            {alerts.length} active alert{alerts.length !== 1 ? 's' : ''}. Alerts are broadcast to all community members.
+            {loadFailed ? 'Could not load community notices.' : `${alerts.length} published notice${alerts.length !== 1 ? 's' : ''}.`} Notices are visible on the public emergency page.
           </p>
         </div>
       </div>
@@ -68,11 +70,11 @@ export default async function AdminEmergencyPage() {
         <div>
           <h2 className="text-lg font-bold text-gray-900 mb-4">Active Alerts</h2>
 
-          {alerts.length === 0 ? (
-            <div className="bg-green-50 border border-green-100 rounded-2xl p-8 text-center">
-              <CheckCircle size={32} className="text-green-500 mx-auto mb-3" />
-              <p className="font-semibold text-green-900">No active alerts</p>
-              <p className="text-green-700 text-sm mt-1">Everything looks calm in {siteConfig.town}.</p>
+          {loadFailed || alerts.length === 0 ? (
+            <div className="bg-gray-50 border border-gray-200 rounded-2xl p-8 text-center">
+              <Info size={32} className="text-gray-600 mx-auto mb-3" />
+              <p className="font-semibold text-gray-900">{loadFailed ? 'Notices unavailable' : 'No published notices'}</p>
+              <p className="text-gray-700 text-sm mt-1">This does not establish that conditions in {siteConfig.town} are safe. Check official alert sources.</p>
             </div>
           ) : (
             <div className="space-y-4">

@@ -2,14 +2,14 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Home, Store, Search, UserRound, Gamepad2 } from 'lucide-react'
+import { Home, Compass, Search, UserRound, Gamepad2 } from 'lucide-react'
 
 import { buildAbsoluteUrl } from '@/lib/site'
 import BottomViewportSpacer from '@/components/BottomViewportSpacer'
 
 const TABS = [
   { href: buildAbsoluteUrl('/'), matchPath: '/', label: 'Home', icon: Home },
-  { href: buildAbsoluteUrl('/listings'), matchPath: '/listings', label: 'Explore', icon: Store },
+  { href: buildAbsoluteUrl('/explore'), matchPath: '/explore', label: 'Explore', icon: Compass },
   { href: buildAbsoluteUrl('/search'), matchPath: '/search', label: 'Search', icon: Search },
   { href: buildAbsoluteUrl('/play'), matchPath: '/play', label: 'Play', icon: Gamepad2 },
   { href: buildAbsoluteUrl('/dashboard'), matchPath: '/dashboard', label: 'Profile', icon: UserRound },
@@ -34,7 +34,7 @@ export default function BottomTabBar() {
       >
         <div className="grid grid-cols-5">
           {TABS.map(({ href, matchPath, label, icon: Icon }) => {
-            const active = matchPath === '/' ? pathname === '/' : pathname.startsWith(matchPath)
+            const active = matchPath === '/' ? pathname === '/' : pathname.startsWith(matchPath) || (matchPath === '/explore' && pathname.startsWith('/listings'))
             return (
               <Link
                 key={href}

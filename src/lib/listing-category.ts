@@ -211,6 +211,15 @@ export function toCategorySlug(category: string): string {
     .replace(/^-+|-+$/g, '')
 }
 
+/** A grouped discovery tile is a directory filter, not a single-category URL. */
+export function getCategoryGroupPath(label: string): string {
+  return `/listings?group=${toCategorySlug(label)}`
+}
+
+export function findCategoryGroupBySlug(slug: string) {
+  return LISTING_CATEGORY_GROUPS.find((group) => toCategorySlug(group.label) === slug) ?? null
+}
+
 export function getCategoryPath(category: string): string {
   return `/listings/category/${toCategorySlug(category)}`
 }

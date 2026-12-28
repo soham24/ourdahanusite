@@ -97,3 +97,23 @@ export async function leaveBuyingGroup(form: FormData): Promise<void> {
   revalidatePath('/buy-together/g/' + id)
   revalidatePath('/admin/buy-together')
 }
+
+// A member can explicitly opt in (or out) of the one target-reached email.
+// No notification is sent by this action; the admin controls that separately.
+export async function setBuyingGroupMilestoneEmail(_previous: FormState, form: FormData): Promise<FormState> {
+  if (!BUY_TOGETHER_ENABLED) return { error: 'Buy Together is not open yet.' }
+  const user = await buyer()
+  if (!user) return { error: 'Sign in before saving preferences.' }
+  const groupId = cleaned(form.get('groupId'), 50)
+  const preference = form.get('preference')
+  if (!validGroupId(groupId) || (preference !== 'on' && preference !== 'off')) return { error: 'Invalid preference.' }
+  const db = createAdminClient()
+  if (!db) return { error: 'The service is temporarily unavailable.' }
+  const { data, error } = await db.from('buy_together_members')
+    .update({ milestone_email_opt_in: preference === 'on' })
+    .eq('group_id', groupId).eq('user_id', user.id).select('user_id').maybeSingle()
+  if (error || !data) return { error: 'Could not save the preference. Please try again.' }
+  revalidatePath('/buy-together/g/' + groupId)
+  revalidatePath('/admin/buy-together')
+  return { error: '', success: preference === 'on' ? 'Target email enabled.' : 'Target email disabled.' }
+}

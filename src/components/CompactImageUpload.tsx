@@ -98,13 +98,18 @@ export default function CompactImageUpload({
   }, [])
 
   const handleFile = (file: File) => {
-    if (!file.type.startsWith('image/')) {
-      setError('Images only')
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      setError('Choose a JPEG, PNG or WebP image.')
       return
     }
 
+    if (!file.size || file.size > 10 * 1024 * 1024) {
+      setError('Choose a non-empty photo under 10 MB.')
+      return
+    }
     setError('')
     const reader = new FileReader()
+    reader.onerror = () => setError('Could not read this photo. Try another image.')
     reader.onload = () => {
       setSrc(reader.result as string)
       setCrop({ x: 0, y: 0 })
@@ -326,7 +331,7 @@ export default function CompactImageUpload({
       <input
         ref={inputRef}
         type="file"
-        accept="image/*"
+        accept="image/jpeg,image/png,image/webp"
         className="hidden"
         onChange={(event) => {
           const file = event.target.files?.[0]

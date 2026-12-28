@@ -25,15 +25,15 @@ export default async function AppointmentsDirectoryPage() {
             Book a slot, <em className="text-[var(--od-brand)]">skip the queue</em>.
           </h1>
           <p className="mx-auto mt-3 max-w-md text-balance text-sm leading-relaxed text-[var(--od-muted)] sm:text-[15px]">
-            Clinics, dentists, salons and tutors in {siteConfig.town} — pick a time that works and book it
-            online.
+            Find local businesses with open appointments, or contact a business directly if it
+            hasn’t set up online booking yet.
           </p>
         </div>
       </section>
 
       {entries.length === 0 ? (
         <p className="mt-10 rounded-2xl border border-dashed border-[var(--od-border)] px-4 py-10 text-center text-sm text-[var(--od-muted)]">
-          No businesses are taking online bookings yet. Check back soon.
+          No appointment-enabled businesses are listed yet. Check back soon.
         </p>
       ) : (
         <DirectoryList entries={entries} />

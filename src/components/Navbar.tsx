@@ -1,6 +1,6 @@
 import { BUY_TOGETHER_ENABLED } from '@/lib/buy-together-flags'
 import Image from 'next/image'
-import { BookOpen, Plus, Search, ShieldAlert, Store, UsersRound, Gamepad2, CalendarDays, BriefcaseBusiness, ShoppingBasket } from 'lucide-react'
+import { BookOpen, Compass, Plus, Search, ShieldAlert, Store, UsersRound, Gamepad2, CalendarDays, BriefcaseBusiness, ShoppingBasket } from 'lucide-react'
 
 import NavbarAuthControls from '@/components/NavbarAuthControls'
 import SafeAppLink from '@/components/SafeAppLink'
@@ -11,7 +11,7 @@ import { siteConfig } from '@/lib/site'
 
 const NAV_LINKS = [
   { href: buildAbsoluteUrl('/listings'), label: 'Businesses' },
-  { href: buildAbsoluteUrl('/guides'), label: 'Guides' },
+  { href: buildAbsoluteUrl('/explore'), label: 'Explore' },
   { href: buildAbsoluteUrl('/search'), label: 'Search' },
   { href: buildStandaloneUrl('appointments'), label: 'Book' },
   { href: buildStandaloneUrl('jobs'), label: 'Jobs' },
@@ -19,6 +19,7 @@ const NAV_LINKS = [
 ]
 
 const MOBILE_NAV = [
+  { href: buildAbsoluteUrl('/explore'), label: 'Explore everything', icon: Compass, mr: 'सर्व सेवा' },
   { href: buildAbsoluteUrl('/listings'), label: 'Explore Businesses', icon: Store, mr: 'व्यवसाय' },
   { href: buildAbsoluteUrl('/guides'), label: `${siteConfig.town} Guides`, icon: BookOpen, mr: 'मार्गदर्शिका' },
   { href: buildAbsoluteUrl('/search'), label: 'Search Businesses', icon: Search, mr: 'शोधा' },

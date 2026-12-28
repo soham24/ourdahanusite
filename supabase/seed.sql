@@ -42,3 +42,20 @@ values
   ('Ravi Electricals', '9000000101', true, array['Electrician'], 'Station Road', 'approved'),
   ('Asha Tailoring', '9000000102', true, array['Tailor'], 'Market Square', 'approved'),
   ('Pending Example Plumber', '9000000103', false, array['Plumber'], 'Beach Road', 'pending');
+
+-- Published, hidden and unapproved catalogue fixtures only for local tests.
+insert into public.listing_products (listing_id, type, name, description, price_paise, price_note, is_active)
+select id, 'product', 'Sample Thali Meal', 'Vegetarian lunch thali, freshly made.', 14900, 'MRP ₹200', true
+from public.listings where subdomain = 'seaside-thali';
+
+insert into public.listing_products (listing_id, type, name, description, price_paise, price_note, is_active)
+select id, 'service', 'Sample Maths Tuition', 'Ask about available tutoring slots.', null, 'Ask for price', true
+from public.listings where subdomain = 'bright-minds';
+
+insert into public.listing_products (listing_id, type, name, price_paise, is_active)
+select id, 'product', 'Hidden sample catalogue item', 10000, false
+from public.listings where subdomain = 'seaside-thali';
+
+insert into public.listing_products (listing_id, type, name, price_paise, is_active)
+select id, 'product', 'Unapproved sample catalogue item', 10000, true
+from public.listings where name = 'Unapproved Example Shop';

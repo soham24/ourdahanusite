@@ -8,6 +8,7 @@ import { Clock, Plus, Search } from 'lucide-react'
 import CategoryFilter from './CategoryFilter'
 import ListingCard from './ListingCard'
 import type { DirectoryListing } from './directory-data'
+import { findCategoryBySlug } from '@/lib/listing-category'
 import { useCurrentMinute } from '@/components/OpenNowBadge'
 import { indiaMoment, normalizeOpeningHours, openStatus } from '@/lib/opening-hours'
 import Input from '@/components/ui/Input'
@@ -26,6 +27,7 @@ const SORT_OPTIONS: Array<{ value: SortKey; label: string }> = [
 
 interface Props {
   activeCategory: string | null
+  activeGroup?: string | null
   listings: DirectoryListing[]
   sortedCategories: string[]
   categoryCounts: Record<string, number>
@@ -58,12 +60,17 @@ function sortListings(listings: DirectoryListing[], sortKey: SortKey): Directory
 
 export default function ListingsDirectoryResults({
   activeCategory,
+  activeGroup = null,
   listings,
   sortedCategories,
   categoryCounts,
 }: Props) {
   const searchParams = useSearchParams()
   const searchQuery = searchParams.get('q') || ''
+  // A subgroup filter stays within the group route, so 'All Food & Dining'
+  // remains available and queries, sorting and category membership are kept.
+  const groupMember = activeGroup ? findCategoryBySlug(sortedCategories, searchParams.get('member') || '') : null
+
   const sortKey = SORT_OPTIONS.find((option) => option.value === searchParams.get('sort'))?.value || 'recommended'
   function updateParam(key: string, value: string) {
     const params = new URLSearchParams(window.location.search)
@@ -91,6 +98,7 @@ export default function ListingsDirectoryResults({
   }
 
   const matchingListings = listings.filter((listing) => {
+    if (groupMember && listing.category !== groupMember) return false
     if (openOnly && !isOpen(listing.id)) return false
     if (!deferredQuery) return true
 
@@ -106,12 +114,13 @@ export default function ListingsDirectoryResults({
       .join(' ')
       .toLowerCase()
 
-    return haystack.includes(deferredQuery)
+    return deferredQuery.split(/\s+/).every((term) => haystack.includes(term))
   })
 
   const sortedListings = sortListings(matchingListings, sortKey)
-  const countLabel = activeCategory
-    ? `${sortedListings.length} ${activeCategory.toLowerCase()} result${sortedListings.length === 1 ? '' : 's'}`
+  const activeLabel = groupMember || activeCategory || activeGroup
+  const countLabel = activeLabel
+    ? `${sortedListings.length} ${activeLabel.toLowerCase()} result${sortedListings.length === 1 ? '' : 's'}`
     : `${sortedListings.length} business result${sortedListings.length === 1 ? '' : 's'}`
 
   return (
@@ -165,7 +174,8 @@ export default function ListingsDirectoryResults({
 
       <CategoryFilter
         sortedCategories={sortedCategories}
-        activeCategory={activeCategory || 'All'}
+        activeCategory={groupMember || activeCategory || 'All'}
+        activeGroup={activeGroup}
         categoryCounts={categoryCounts}
       />
 

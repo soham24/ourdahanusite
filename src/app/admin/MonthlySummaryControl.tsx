@@ -35,7 +35,7 @@ export default function MonthlySummaryControl({ setting }: { setting: MonthlySum
             <h2 id="monthly-summary-heading" className="text-sm font-bold text-gray-950">Monthly business summaries</h2>
             <p id="monthly-summary-description" className="mt-1 text-xs leading-5 text-gray-600">
               Send business owners their previous month&apos;s views, contact activity and reviews on the 1st at 9:00 AM IST.
-              Turning this off stops all monthly summaries without affecting other notifications.
+              Turning this off stops future monthly summaries without affecting other notifications. An in-flight delivery may finish.
             </p>
           </div>
         </div>

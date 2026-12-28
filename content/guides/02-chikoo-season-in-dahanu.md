@@ -61,9 +61,7 @@ Useful whether you're at an orchard or a city cart:
 
 ## The Chikoo Festival
 
-The **2027 Chikoo Festival at Bordi** runs **15–17 January**, from **10 am to 10 pm** each day at **S. R. Save Camping Ground, Bordi**.
-
-Dates vary by year. Check the [organizer’s website](https://www.chikoofestival.com/) before planning your trip.
+The **2027 Chikoo Festival at Bordi** is scheduled for **15–17 January**. The [Global Kokan event listing](https://www.globalkokan.org/events.html) advertises **12 noon to 10 pm** (checked 23 December 2026). Older information listed an earlier opening and the S. R. Save Camping Ground; the organizer currently lists Bordi without an exact ground or entrance. Confirm hours and the exact venue before travel. See the [festival calendar](/guides/dahanu-festival-calendar) for stall contacts and updates.
 
 It's chikoo products, local food, crafts, and performances. If you're coming for the fruit anyway, timing your trip to it is worth doing — and it means booking accommodation in Bordi earlier than usual, because it fills up.
 

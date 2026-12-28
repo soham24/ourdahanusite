@@ -7,6 +7,7 @@ import { buildAbsoluteUrl } from '@/lib/site'
 import { siteConfig } from '@/lib/site'
 
 const EXPLORE_LINKS = [
+  { href: '/explore', label: 'All experiences' },
   { href: '/listings', label: 'Business Listings' },
   { href: '/guides', label: `${siteConfig.town} Guides` },
   { href: '/listings/submit', label: 'List Your Business' },
